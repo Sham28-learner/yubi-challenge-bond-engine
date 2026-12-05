@@ -2,9 +2,9 @@
 
 - **Problem:** Problem 1 — High-Precision Bond Pricing Engine
 - **Candidate:** Shambhavi Nayak
-- **Institution & Roll ID:** [FILL: Institution & Roll Number]
-- **GitHub Repository:** [FILL: Public GitHub Repository URL]
-- **Target Commit Hash:** [FILL: Frozen 7–40 char Git Commit SHA]
+- **Institution & Roll ID:** VIT AP and 23BCB7030
+- **GitHub Repository:** https://github.com/Sham28-learner/yubi-challenge-bond-engine
+- **Target Commit Hash:** 39d3f85
 
 ## 1. Problem Definition
 Construct a deterministic, high-throughput bond pricing engine handling market data snapshots, complex term-sheet conventions, day-count fractions, cash-flow schedules, and price elasticity of demand, backed by automated invariant tests and a sub-3-minute one-command run.
