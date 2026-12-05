@@ -1,6 +1,6 @@
 # 03 — Roadmap, Tasks and Milestones
 
-> Last updated: 2026-12-05 (S-003).
+> Last updated: 2026-12-05 (S-004).
 > Legend: `[ ]` not started · `[~]` in progress · `[x]` done (evidence must exist in 05_HISTORY_LOG.md) · `[!]` blocked.
 > No fixed deadline (D-013). Part 1 = Phases 0–8 (done at M8). Part 2 = Phase 9+.
 > Definition of done for any task: tests green (or, for non-code tasks, an artifact exists), evidence recorded in 05, relevant docs updated.
@@ -10,12 +10,14 @@
 
 ## NEXT UP (rewrite at the end of every session)
 
-1. P2.1 — Term-sheet schema
-2. P2.2 — Validation with typed error codes (final error-code list defined here)
-3. P2.3 — Convention templates in YAML (Indian templates tagged `verified: false` until F-010..F-012 are checked)
-4. P2.4 — Schedule generator (frequencies, EOM, stubs)
-5. P2.5 — Record and ex dates
-6. Finish M0 verification (`P0.4` Docker build, `P0.5` `make test`) once Docker and `make` are installed on Windows; `P0.8` coordinator questions when ready
+1. P3.1 — PV discounting by period compounding
+2. P3.2 — Dirty, clean and accrued interest
+3. P3.3 — Yield solver (Newton with Brent fallback)
+4. P3.4 — Zero-coupon and floating variants
+5. P3.5 — Yield to call, put and worst
+6. P3.6 — Rounding-policy object
+7. P3.7 — Round-trip and monotonicity property tests
+8. Finish M0 verification (`P0.4` Docker build, `P0.5` `make test`) once Docker and `make` are installed on Windows; `P0.8` coordinator questions when ready
 
 ---
 
@@ -44,16 +46,16 @@
 
 ## PHASE 2 — Term sheet and schedules
 
-- [ ] P2.1 Term-sheet schema
-- [ ] P2.2 Validation with typed error codes (final error-code list defined here)
-- [ ] P2.3 Convention templates in YAML (Indian templates tagged `verified: false` until F-010..F-012 are checked)
-- [ ] P2.4 Schedule generator (frequencies, EOM, stubs)
-- [ ] P2.5 Record and ex dates
-- [ ] P2.6 Put/call schedules
-- [ ] P2.7 Amortizing and step-coupon support
-- [ ] P2.8 Schedule property tests
+- [x] P2.1 Term-sheet schema
+- [x] P2.2 Validation with typed error codes (final error-code list defined here)
+- [x] P2.3 Convention templates in YAML (Indian templates tagged `verified: false` until F-010..F-012 are checked)
+- [x] P2.4 Schedule generator (frequencies, EOM, stubs)
+- [x] P2.5 Record and ex dates
+- [x] P2.6 Put/call schedules
+- [x] P2.7 Amortizing and step-coupon support
+- [x] P2.8 Schedule property tests
 
-**M2:** schedules match hand-checked examples; no cash flow lands on a holiday.
+**M2 — Term sheet and schedules (ACHIEVED S-004):** schedules match hand-checked examples, QuantLib schedule parity, and Hypothesis invariants; no cash flow lands on a holiday (88 passed, PR-005).
 
 ## PHASE 3 — Pricing core
 

@@ -1,0 +1,10 @@
+name: india_tbill
+frequency: 0
+day_count: "ACT/365F"
+business_day_convention: "Following"
+calendar: "india_nse"
+settlement_days: 1
+record_date_days: 0
+end_of_month: false
+source: "Placeholder pending verification against RBI/FBIL T-bill documents (F-011)"
+verified: false

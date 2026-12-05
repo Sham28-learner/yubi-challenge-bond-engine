@@ -1,7 +1,7 @@
 # 00_MASTER — Yubi Bond Pricing Engine (Problem 1)
 
 > START HERE. Any AI agent working on this project must read this file first, completely.
-> Last updated: 2026-12-05 (Session S-003, Phase 1 / M1 complete).
+> Last updated: 2026-12-05 (Session S-004, Phase 2 / M2 complete).
 
 ---
 
@@ -9,12 +9,12 @@
 
 | Item | Value |
 |---|---|
-| Project phase | Phase 1 (`M1`) complete; Phase 2 (Term sheet and schedules) is next. |
-| Code written | Phase 0 skeleton + `errors.py`, `daycount/` (7 exact `Fraction` conventions), `calendars/` (adjusters + YAML loader + `india_nse.yaml`) |
-| Tests run | `uv run --frozen pytest -v` (`60 passed in 3.22s`: unit, Hypothesis property, QuantLib parity); `uv run --frozen ruff check .` (passed) |
-| Last completed milestone | `M1 — Day counts and calendars` (Note: `M0` Docker/`make` verification still pending local install) |
-| Next task | P2.1 — Term-sheet schema (see 03_ROADMAP_AND_TASKS.md) |
-| Sessions so far | 3 (S-001 planning; S-002 Phase 0 setup; S-003 Phase 1 / M1) |
+| Project phase | Phase 2 (`M2`) complete; Phase 3 (Pricing core) is next. |
+| Code written | Phase 0–1 + `terms/` (Pydantic `TermSheet` with `ExactDecimal`, typed error catalog, YAML convention templates), `schedule/` (regular, EOM, short/long stubs, ICMA quasi-periods, record/ex dates, options, amortizing/step-coupon) |
+| Tests run | `uv run --frozen pytest -v` (`88 passed in 3.10s`: unit, Hypothesis property, QuantLib parity); `uv run --frozen ruff check .` (passed) |
+| Last completed milestone | `M2 — Term sheet and schedules` (Note: `M0` Docker/`make` verification still pending local install) |
+| Next task | P3.1 — PV discounting by period compounding (see 03_ROADMAP_AND_TASKS.md) |
+| Sessions so far | 4 (S-001 planning; S-002 Phase 0 setup; S-003 Phase 1 / M1; S-004 Phase 2 / M2) |
 | Blocking open questions | See section 9 of 01_REQUIREMENTS_AND_DECISIONS.md (Open Questions) |
 
 If this table disagrees with 03_ROADMAP_AND_TASKS.md or 05_HISTORY_LOG.md, the roadmap checkboxes and history log win; fix this table.

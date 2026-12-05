@@ -88,6 +88,29 @@ Session entry template (copy for each new session):
 - **AI mistakes caught (A-IDs):** none.
 - **Open issues / next steps:** Phase 2 (`P2.1` Term-sheet schema, `P2.2` typed error codes, `P2.3` YAML convention templates, `P2.4` schedule generator, `P2.5` record/ex dates).
 
+### S-004 — 2026-12-05 — Phase 2: Term sheet and schedules (M2)
+- **Goals:** commit Phase 0 + M1 baseline, implement term-sheet schema (`P2.1`), typed error catalog (`P2.2`), YAML convention templates (`P2.3`), schedule generator with stubs/EOM (`P2.4`), record/ex dates (`P2.5`), option schedules (`P2.6`), amortizing/step-coupon (`P2.7`), and property/QuantLib parity tests (`P2.8`).
+- **Tasks completed (IDs):** `P2.1`, `P2.2`, `P2.3`, `P2.4`, `P2.5`, `P2.6`, `P2.7`, `P2.8` (**Milestone `M2` achieved**).
+- **Tasks in progress / not finished:** none in Phase 2.
+- **Files created/changed:**
+  - `src/bondengine/errors.py` (added `ErrorCode` and `WarningCode` catalogs)
+  - `src/bondengine/terms/__init__.py`, `src/bondengine/terms/schema.py`, `src/bondengine/terms/validation.py`, `src/bondengine/terms/templates.py`
+  - `src/bondengine/data/conventions/india_gsec.yaml`, `india_tbill.yaml`, `india_corporate.yaml` (all `verified: false`)
+  - `src/bondengine/schedule/__init__.py`, `src/bondengine/schedule/models.py`, `src/bondengine/schedule/dates.py`, `src/bondengine/schedule/generator.py`
+  - `tests/unit/test_terms_schema_and_validation.py`, `tests/unit/test_convention_templates.py`, `tests/unit/test_schedule_generator.py`
+  - `tests/property/test_schedule_properties.py`
+  - `tests/parity/test_schedule_quantlib.py`
+  - Updated `docs/00_MASTER.md`, `docs/01_REQUIREMENTS_AND_DECISIONS.md`, `docs/03_ROADMAP_AND_TASKS.md`, `docs/05_HISTORY_LOG.md`.
+- **Commands run and real outputs (proof):**
+  - `git commit`: `[main (root-commit) 10d47b1] Phase 0 + M1: repo setup, exact Fraction day counts, calendars` (`50 files changed`).
+  - `uv run --frozen pytest -v`: `88 passed in 3.10s`
+  - `uv run --frozen ruff check .`: `All checks passed!`
+- **Test results (counts, pass/fail):** `88 passed, 0 failed`.
+- **Decisions made (D-IDs) / facts verified (F-IDs):** `D-017` (`ExactDecimal` rejects binary `float`), `D-018` (anchor-relative month stepping, quasi-coupon ICMA stubs, Preceding record/ex dates); `R-04`, `R-06` marked Done.
+- **Problems hit and how solved:** `ruff` flagged `FURB157` (`Decimal("0")` vs `Decimal(0)`) and `SIM102` (nested `if`) in `validation.py`; fixed cleanly before re-running tests.
+- **AI mistakes caught (A-IDs):** none.
+- **Open issues / next steps:** Phase 3 — Pricing core (`P3.1`–`P3.7`, Milestone `M3`).
+
 ---
 
 ## 3. Proof records (evidence of work)
@@ -100,6 +123,7 @@ Format: `PR-xxx | date | what was checked | command or method | real output summ
 | PR-002 | 2026-12-05 | On-disk cross-check of `D:\Projects\Yubi\docs\` | Python script (`check_docs.py`) run on disk | 6/6 files present; R=19, D=13, F=17, Q=10, P=71, M=10, A=2, S=1; 0 unresolved IDs except `S-002` (resolved upon logging S-002) | P0.2 |
 | PR-003 | 2026-12-05 | Phase 0 Python 3.12 + lockfile + smoke tests | `uv sync`, `uv run --frozen pytest -v`, `uv run --frozen ruff check .`, `QuantLib`/`NumPy` import | 30 packages installed in `.venv` (Python 3.12.16); `2 passed in 2.51s`; ruff passed; `QuantLib: 1.44 NumPy: 2.5.5` | P0.3, P0.7 |
 | PR-004 | 2026-12-05 | Phase 1 day counts, business-day adjusters, YAML calendar loader, India NSE calendar, leap/EOM edge cases, QuantLib parity | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `60 passed in 3.22s` (all 7 day-count conventions vs QuantLib, Hypothesis additivity/idempotence, `india_nse.yaml` 2024–2026 + missing-year warning); ruff passed | P1.1–P1.5, M1 |
+| PR-005 | 2026-12-05 | Phase 2 term-sheet schema, validation, YAML templates, cash-flow schedules, QuantLib schedule parity, Hypothesis invariants | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `88 passed in 3.10s` (`terms` validation, unverified Indian YAML templates, EOM/stubs/options/amortizing/step, QuantLib schedule parity); ruff passed | P2.1–P2.8, M2 |
 
 Note on PR-001: this check ran on the files in the chat environment, not on the owner's D drive, and it checks internal consistency only (IDs and cross-references), not factual truth. When the files are copied into the repo, the first real session (S-002) should re-run an equivalent check on the files on disk and append the result as PR-002. No test suite, benchmark or parity result exists yet.
 
@@ -111,7 +135,7 @@ Note on PR-001: this check ran on the files in the chat environment, not on the 
 | Tool | Used for | Sessions |
 |---|---|---|
 | Claude (chat interface) | Problem analysis, planning, decisions, documentation drafting, web-search verification of Antigravity docs and LLM free-tier figures | S-001 |
-| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1 day counts & calendars (Gemini 4 Hydrogen) | S-002, S-003 |
+| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–2 (Gemini 4 Hydrogen) | S-002, S-003, S-004 |
 
 ### Entries (genuine events only; add real code-level AI mistakes as they occur)
 

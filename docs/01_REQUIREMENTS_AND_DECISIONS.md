@@ -1,6 +1,6 @@
 # 01 — Requirements, Constraints, Decisions, Facts Register, Open Questions
 
-> Last updated: 2026-12-05 (S-003). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
+> Last updated: 2026-12-05 (S-004). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
 
 ---
 
@@ -36,15 +36,15 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 | R-01 | Deterministic engine (same input gives identical output) | P2–P4, P9.2 | Not started |
 | R-02 | High throughput | P6 | Not started |
 | R-03 | Handles market data | P4 | Not started |
-| R-04 | Complex term-sheet conventions | P2 | Not started |
+| R-04 | Complex term-sheet conventions | P2 | Done (P2.1–P2.3, P2.6–P2.7; PR-005) |
 | R-05 | Day-count fractions | P1 | Done (P1.1, P1.5; PR-004) |
-| R-06 | Cash-flow schedules | P2 | Not started |
+| R-06 | Cash-flow schedules | P2 | Done (P2.4–P2.8; PR-005) |
 | R-07 | Price elasticity of demand | P5 | Not started |
 | R-08 | Required repo structure | P0, P8 | In progress (skeleton + README.md + Dockerfile created in S-002) |
 | R-09 | One-command run in under 3 minutes on sample data | P8.1 | Not started |
 | R-10 | Strict dependency pinning, clean container build | P0, P8.2 | In progress (`uv.lock` verified on Windows; `Dockerfile` build pending local Docker install) |
-| R-11 | Automated invariant test suites | all phases | In progress (60 tests passing across unit, Hypothesis property, and QuantLib parity; PR-004) |
-| R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | In progress (data-driven calendar YAML + dispatch tables in Phase 1) |
+| R-11 | Automated invariant test suites | all phases | In progress (88 tests passing across unit, Hypothesis property, and QuantLib parity; PR-005) |
+| R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | In progress (YAML convention templates + calendars, no hardcoded bond branches) |
 | R-13 | Codebase freeze after cut-off | P8.6 | Not started |
 | R-14 | SUBMISSION.md within 800 words, header plus 8 sections | P8.3 | Not started |
 | R-15 | Submission info (name and roll, problem id, repo URL, frozen SHA) | P8.6 | Not started |
@@ -133,6 +133,14 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 ### D-016 — Pure `WarningItem` return values & shared `BondEngineError` — ACTIVE (S-003)
 - Why: returning `(adjusted_date, list[WarningItem])` from `adjust_date` and `(bool, WarningItem | None)` from `is_business_day` keeps calendar checks immutable, side-effect-free, and deterministic, while allowing API responses (`02` §7) to collect and surface `W_CALENDAR_YEAR_MISSING` cleanly.
 - Alternative rejected: Python `warnings.warn()` or global mutable logs (harder to serialize cleanly in JSON API responses and breaks pure determinism).
+
+### D-017 — `ExactDecimal` rejects binary `float` at the `TermSheet` domain boundary — ACTIVE (S-004)
+- Why: enforcing `Decimal | int | str` and raising `BondEngineError(E_INVALID_INPUT)` on Python `float` guarantees Golden Rule #3 ("no binary floats in the reference path") is caught immediately in tests and domain calls rather than silently propagating IEEE-754 representation error.
+- Alternative rejected: silently calling `Decimal(str(x))` on `float` inside the domain model (hides accidental float usage in caller code).
+
+### D-018 — Anchor-relative calendar stepping, quasi-coupon ICMA stubs, and Preceding record/ex dates — ACTIVE (S-004)
+- Why: stepping `k * step_months` from the anchor date prevents day-of-month truncation after shorter months (e.g. `31 -> 28 -> 28`); `ACT/ACT ICMA` stubs split into quasi-coupon periods per ICMA Rule 251; `record_date` adjusts `Preceding` from `payment_date - record_date_days` and `ex_date` steps `settlement_days` business days backward from `record_date`.
+- Alternative rejected: iterative single-period stepping (loses anchor day `31` after February).
 
 ---
 

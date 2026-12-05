@@ -1,0 +1,10 @@
+name: india_gsec
+frequency: 2
+day_count: "30/360 US"
+business_day_convention: "Following"
+calendar: "india_nse"
+settlement_days: 1
+record_date_days: 15
+end_of_month: false
+source: "Placeholder pending verification against RBI/FBIL/FIMMDA primary documents (F-010)"
+verified: false
