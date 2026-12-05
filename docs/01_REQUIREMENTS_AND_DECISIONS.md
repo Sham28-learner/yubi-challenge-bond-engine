@@ -42,7 +42,7 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 | R-07 | Price elasticity of demand | P5 | Done (P5.1–P5.6; PR-008) |
 | R-08 | Required repo structure | P0, P8 | Done (`README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, `tests/` present; Q-04 open on extra files) |
 | R-09 | One-command run in under 3 minutes on sample data | P8.1 | Done for sample runner (`python -m bondengine.runner` ~5.6s; `Makefile` `run` wired; local `make`/Docker test pending install) |
-| R-10 | Strict dependency pinning, clean container build | P0, P8.2 | In progress (`uv.lock` & `package-lock.json` pinned; `Dockerfile` build pending local Docker install) |
+| R-10 | Strict dependency pinning, clean container build | P0, P8.2 | Done (`uv.lock` & `package-lock.json` pinned; `docker build` + container tests & runner verified in S-012, PR-013) |
 | R-11 | Automated invariant test suites | all phases | Done for Part 1 (358 tests passing across unit, API, Hypothesis property, QuantLib & batch reconciliation parity; PR-011) |
 | R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | Done for core engine (YAML conventions + 2,000 random bonds reconciled in PR-009) |
 | R-13 | Codebase freeze after cut-off | P8.6 | Pending final submission cut-off |
@@ -217,6 +217,8 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | F-020 | Elasticity chain-rule derivation in D-002 (finite-difference vs analytic, monotonic demand, `|ε| = 1` at revenue peak, negative sign) | Verified in pure `Decimal` via Hypothesis property tests (`test_elasticity_properties.py`, PR-008) | 2026-12-05 |
 | F-016 | Free-tier terms: Render Free Docker supports custom `Dockerfile` (750 hrs/mo, 15-min idle spin-down, ephemeral disk); Cloudflare Pages offers unlimited static bandwidth (500 builds/mo, 25 MiB/file); Hugging Face Spaces restricts new Docker compute Spaces to paid PRO/Team plans (Static Spaces free) | Official Render, Cloudflare Pages, and Hugging Face Spaces docs via web search in S-010 | 2026-12-05 |
 | F-014 | LibreOffice Calc evaluates `PRICE`, `YIELD`, and `DURATION`: matches engine on `basis=0` (`30/360 US`) to `3.3e-13` (`PRICE`), `6.0e-16` (`YIELD`), and `4.9e-15` (`DURATION`), and on `basis=1` (`ACT/ACT ICMA`) to `3.3e-13` (`PRICE`) / `6.0e-16` (`YIELD`) with `0.00154` `DURATION` difference | Live `soffice.exe --headless --convert-to xlsx` execution in S-011 (`PR-012`) | 2026-12-06 |
+| F-022 | `QuantLib==1.44` pip wheel installs and imports cleanly on both Windows Python 3.12 and Linux `python:3.12-slim-bookworm` Docker | Windows `uv sync` (`S-002`) + Linux Docker build & container tests (`S-012`, `PR-013`) | 2026-12-06 |
+| F-023 | `uv` (`0.13.13`) lockfile workflow (`uv.lock`) works identically on Windows and inside the Linux Docker image | Windows `uv sync` (`S-002`) + Linux Docker `uv sync --locked` (`S-012`, `PR-013`) | 2026-12-06 |
 
 ### Unverified (to verify; do not treat as fact)
 
@@ -230,8 +232,6 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | F-018 | RBI G-Sec auction results publish bids received, accepted amount and cut-off yield | Inspect real RBI auction releases |
 | F-019 | Indian tax treatment of bond interest (TDS etc.) | Income-tax primary sources before any post-tax feature |
 | F-021 | Availability and licensing of FBIL/RBI/NSE/BSE data for reuse | Site terms |
-| F-022 | QuantLib pip wheel available for the chosen Python version on Windows and Linux Docker | Windows Python 3.12 wheel (`quantlib==1.44`) installed and imported in S-002; `manylinux_2_24_x86_64` wheel present in `uv.lock`; Linux Docker execution pending local Docker install |
-| F-023 | `uv` lockfile workflow works on Windows and inside the Docker image | `uv 0.13.13` lock/sync verified on Windows in S-002; Docker build pending local Docker install |
 
 ---
 

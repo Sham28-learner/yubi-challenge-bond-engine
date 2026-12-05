@@ -36,3 +36,6 @@ addopts = "-q"
 target-version = "py312"
 line-length = 100
 src = ["src", "tests"]
+
+[tool.ruff.lint]
+ignore = ["EXE002"]

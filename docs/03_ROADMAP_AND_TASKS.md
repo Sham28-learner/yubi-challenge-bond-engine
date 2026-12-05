@@ -22,8 +22,8 @@
 
 - [x] P0.1 Create repo folder (`D:\Projects\Yubi`, Q-05 resolved) and `git init` + skeleton
 - [x] P0.2 Create `docs/` with the six files (verified on disk via PR-002 in S-002)
-- [~] P0.3 Python 3.12 plus pinned lockfile (`uv 0.13.13`, Python `3.12.16`, `uv.lock`, `QuantLib 1.44` & `NumPy 2.5.5` verified on Windows; Docker run pending Docker install)
-- [~] P0.4 Dockerfile (written and pinned to `python:3.12-slim-bookworm` + `uv:0.13.13`; `docker build` pending Docker install)
+- [x] P0.3 Python 3.12 plus pinned lockfile (`uv 0.13.13`, Python `3.12.16`, `uv.lock`, `QuantLib 1.44` & `NumPy 2.5.5` verified on Windows & Linux Docker, F-022/F-023)
+- [x] P0.4 Dockerfile (multi-stage Node 22 + Python 3.12 `uv:0.13.13`, `docker build` & container tests verified in S-012)
 - [~] P0.5 Makefile (`test`, `lint`, `run`, `bench` written; `make` execution pending `make` install on Windows)
 - [x] P0.6 GitHub Actions workflow running the tests (`.github/workflows/ci.yml` created)
 - [x] P0.7 First empty test run passes (`tests/unit/test_smoke.py` — 2 passed)
@@ -117,7 +117,7 @@
 ## PHASE 8 — Submission hardening (end of Part 1)
 
 - [x] P8.1 `make run` completes end to end on sample data in under 3 minutes (`runner.py` verified at ~5.6s; `Makefile` wired)
-- [~] P8.2 Docker build verified on a clean machine (`Dockerfile` updated for multi-stage SPA+API; `docker build` pending local Docker install)
+- [x] P8.2 Docker build verified on a clean machine (`docker build -t yubi-bond-engine .` + container `ruff`, `pytest`, and `runner` verified in S-012, PR-013)
 - [x] P8.3 SUBMISSION.md (800 words max, PDF template — `769` words; 3 owner placeholders to fill at freeze)
 - [x] P8.4 README.md (execution flow plus the one run command)
 - [x] P8.5 Free hosting plus static fallback (verified terms `F-016`: Render Free Docker + Cloudflare Pages fallback, `D-011`)

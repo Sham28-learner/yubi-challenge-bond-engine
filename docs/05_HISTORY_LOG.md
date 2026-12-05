@@ -245,6 +245,19 @@ Session entry template (copy for each new session):
 - **Decisions made (D-IDs) / facts verified (F-IDs):** `F-014` moved to Verified.
 - **Open issues / next steps:** Launch/finish Docker Desktop install for `P8.2`, then either freeze or start Part 2 (`P9.1`–`P9.8`).
 
+### S-012 — 2026-12-06 — Docker build & Linux container verification (`P0.3`, `P0.4`, `P8.2`)
+- **Goals:** verify `docker build` and run `ruff`, `pytest`, and `python -m bondengine.runner` inside the Linux container.
+- **Tasks completed (IDs):** `P0.3`, `P0.4`, `P8.2`.
+- **Files created/changed:** `pyproject.toml` (ignored `EXE002` for Windows-to-Linux NTFS file permissions), `docs/00_MASTER.md`, `docs/01_REQUIREMENTS_AND_DECISIONS.md`, `docs/03_ROADMAP_AND_TASKS.md`, `docs/05_HISTORY_LOG.md`.
+- **Commands run and real outputs (proof):**
+  - `docker build -t yubi-bond-engine .`: built cleanly (`Command exited with code 0`), Node 22 Vite bundle (`1.03s`) + Python 3.12 `uv sync --locked` (30 packages including `quantlib==1.44`, `numpy==2.5.5`).
+  - `docker run --rm yubi-bond-engine uv run --no-sync ruff check .`: `All checks passed!`
+  - `docker run --rm yubi-bond-engine uv run --no-sync pytest tests/unit tests/property tests/perf -q`: `100%` passed.
+  - `docker run --rm yubi-bond-engine uv run --no-sync python -m bondengine.runner`: `status: ok` in `2.4062s`, all 6 invariants `true`.
+- **Decisions made (D-IDs) / facts verified (F-IDs):** `F-022`, `F-023` moved to Verified; `R-10` marked Done.
+- **Problems hit and how solved:** `ruff` flagged `EXE002` inside Linux Docker due to Windows NTFS `0755` permissions; added `ignore = ["EXE002"]` in `pyproject.toml` and re-verified.
+- **Open issues / next steps:** Fill the 3 placeholders in `SUBMISSION.md` (`P8.6` freeze), push to GitHub, or start Part 2 (`P9.1`–`P9.8`).
+
 ---
 
 ## 3. Proof records (evidence of work)
@@ -265,6 +278,7 @@ Format: `PR-xxx | date | what was checked | command or method | real output summ
 | PR-010 | 2026-12-05 | Phase 7 FastAPI 10-endpoint API + React 18 / Vite / TS MVP (6 pages) + SPA build | `npm run build`, `uv run --frozen ruff check .`, `uv run --frozen pytest -v` | `tsc -b && vite build` (`36 modules`, `1.96s`); ruff passed; `357 passed in 116.35s` (all 9 API + SPA root tests pass) | P7.1–P7.5, M7 |
 | PR-011 | 2026-12-05 | Phase 8 sample runner, `SUBMISSION.md` word count, docs check, full 358-test suite & lint | `uv run --frozen python -m bondengine.runner`, `SUBMISSION.md` word count, `check_docs.py`, `uv run --frozen ruff check .`, `uv run --frozen pytest -v` | `runner.py` ok in `5.59s`; `SUBMISSION.md` = `769` words; `check_docs.py` 0 unresolved IDs; ruff passed; `358 passed` | P8.1, P8.3–P8.7 |
 | PR-012 | 2026-12-06 | Live LibreOffice Calc `PRICE`/`YIELD`/`DURATION` parity (`F-014`) | `C:\Program Files\LibreOffice\program\soffice.exe --headless --convert-to xlsx` + Python comparison | `basis=0` (`30/360 US`): PRICE diff `3.27e-13`, YIELD diff `5.97e-16`, DURATION diff `4.88e-15`; `basis=1` (`ACT/ACT ICMA`): PRICE diff `3.27e-13`, YIELD diff `5.97e-16` | P6.4 |
+| PR-013 | 2026-12-06 | Clean Linux Docker build & container verification | `docker build -t yubi-bond-engine .`, `docker run --rm yubi-bond-engine uv run --no-sync ruff check .`, `pytest`, `runner` | Build succeeded; `ruff` passed (`All checks passed!`); `pytest tests/unit tests/property tests/perf` passed; `runner` ok in `2.41s` | P0.3, P0.4, P8.2 |
 
 Note on PR-001: this check ran on the files in the chat environment, not on the owner's D drive, and it checks internal consistency only (IDs and cross-references), not factual truth. When the files are copied into the repo, the first real session (S-002) should re-run an equivalent check on the files on disk and append the result as PR-002. No test suite, benchmark or parity result exists yet.
 

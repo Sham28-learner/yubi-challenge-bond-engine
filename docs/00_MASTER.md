@@ -1,7 +1,7 @@
 # 00_MASTER — Yubi Bond Pricing Engine (Problem 1)
 
 > START HERE. Any AI agent working on this project must read this file first, completely.
-> Last updated: 2026-12-05 (Session S-010, Phase 8 submission hardening mostly complete).
+> Last updated: 2026-12-06 (Session S-012, Docker build & container checks verified).
 
 ---
 
@@ -9,12 +9,12 @@
 
 | Item | Value |
 |---|---|
-| Project phase | Phase 8 mostly complete (Part 1 core complete; `P8.2` Docker build, `P8.6` final freeze, `P6.4` live `soffice`, and `P0.5` `make` pending local tool install / owner placeholders). |
-| Code written | Full Part 1 engine (`terms/`, `daycount/`, `calendars/`, `schedule/`, `pricing/`, `risk/`, `curves/`, `marketdata/`, `elasticity/`, `batch/`, `api/`, `runner.py`), React + Vite SPA (`src/web/`), `README.md`, `SUBMISSION.md` (769 words), `docs/INTERVIEW_KIT.md` |
-| Tests run | `uv run --frozen pytest tests/unit tests/property tests/perf -q` + `python -m bondengine.runner` + full `uv run --frozen pytest -v` (358 tests); `uv run --frozen ruff check .` |
-| Last completed milestone | `M7 — API and website MVP` (`M8` awaits local Docker build verification, owner placeholders in `SUBMISSION.md`, and final freeze) |
-| Next task | Verify Docker build (`P8.2`), `make run` (`P0.5`/`P8.1`), optional `soffice` (`P6.4`), fill `SUBMISSION.md` placeholders (`P8.6`), or start Part 2 (`P9.1+`) |
-| Sessions so far | 10 (S-001 planning; S-002 Phase 0; S-003 M1; S-004 M2; S-005 M3; S-006 M4; S-007 M5; S-008 Phase 6; S-009 M7; S-010 Phase 8) |
+| Project phase | Part 1 complete (pending only owner's 3 `SUBMISSION.md` placeholders & final `P8.6` tag/SHA freeze before cut-off). |
+| Code written | Full Part 1 engine (`terms/`, `daycount/`, `calendars/`, `schedule/`, `pricing/`, `risk/`, `curves/`, `marketdata/`, `elasticity/`, `batch/`, `api/`, `runner.py`), React + Vite SPA (`src/web/`), `Dockerfile`, `README.md`, `SUBMISSION.md` (769 words), `docs/INTERVIEW_KIT.md` |
+| Tests run | Windows: `uv run --frozen pytest -v` (358 passed) & `ruff check .` (passed); Linux Docker: `pytest tests/unit tests/property tests/perf -q` (passed), `ruff check .` (passed), `python -m bondengine.runner` (`2.41s`, all 6 invariants true) |
+| Last completed milestone | `M7 — API and website MVP` (`M8` ready once owner fills `SUBMISSION.md` roll/URL/SHA and freezes) |
+| Next task | Fill `SUBMISSION.md` placeholders (`P8.6` freeze), deploy to Render/Cloudflare (`P8.5`), or start Part 2 (`P9.1+`) |
+| Sessions so far | 12 (S-001–S-012) |
 | Blocking open questions | See section 9 of 01_REQUIREMENTS_AND_DECISIONS.md (`Q-01`–`Q-04`, `Q-07`, `Q-08`, `Q-10`) |
 
 If this table disagrees with 03_ROADMAP_AND_TASKS.md or 05_HISTORY_LOG.md, the roadmap checkboxes and history log win; fix this table.
