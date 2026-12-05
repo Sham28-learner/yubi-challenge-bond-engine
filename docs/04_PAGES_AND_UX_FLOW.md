@@ -1,6 +1,6 @@
 # 04 — Pages and UX Flow
 
-> Last updated: 2026-12-05 (S-001). Status: PLAN ONLY — no frontend exists.
+> Last updated: 2026-12-05 (S-009). Status: MVP IMPLEMENTED in `src/web/` (React 18 + Vite + TypeScript, `P7.2`–`P7.5`). Part 2 pages (`P9.x`) remain planned.
 > The owner will describe how each section should look later (Q-09). Framework choice is made in task P7.2. Until then this file defines pages, sections, data needs and flow only — NOT visual design.
 > MVP scope = everything the PDF problem statement names (D-012).
 

@@ -1,7 +1,7 @@
 # 00_MASTER — Yubi Bond Pricing Engine (Problem 1)
 
 > START HERE. Any AI agent working on this project must read this file first, completely.
-> Last updated: 2026-12-05 (Session S-008, Phase 6 / M6 complete except live LibreOffice soffice run).
+> Last updated: 2026-12-05 (Session S-009, Phase 7 / M7 complete).
 
 ---
 
@@ -9,12 +9,12 @@
 
 | Item | Value |
 |---|---|
-| Project phase | Phase 6 (`M6` core throughput & QuantLib parity) complete; Phase 7 (API and website MVP) is next. |
-| Code written | Phase 0–5 + `batch/` (vectorized NumPy pricer/yield solver `pricer.py`, `reconcile.py`, `benchmark.py`, `calc_oracle.py`) |
-| Tests run | `uv run --frozen pytest -v` (`348 passed in 109.67s`: 2,000-bond reconciliation, 216+ QuantLib parity harness, Excel formula parity, benchmark smoke); `uv run --frozen ruff check .` (passed) |
-| Last completed milestone | `M6 — Throughput and parity` (`P6.4` live `soffice` Calc execution still `[~]` pending LibreOffice install; `M0` Docker/`make` pending local install) |
-| Next task | P7.1 — FastAPI endpoints (see 03_ROADMAP_AND_TASKS.md) |
-| Sessions so far | 8 (S-001 planning; S-002 Phase 0; S-003 M1; S-004 M2; S-005 M3; S-006 M4; S-007 M5; S-008 Phase 6) |
+| Project phase | Phase 7 (`M7`) complete; Phase 8 (Submission hardening) is next. |
+| Code written | Phase 0–6 + `api/` (10 FastAPI endpoints, canonical SHA-256 input/output envelopes, SPA static mount) + `src/web/` (React 18 + Vite + TypeScript MVP across 6 pages with SVG charts, convention/hash chips, typed error/warning panels, and URL hash permalinks) |
+| Tests run | `uv run --frozen pytest -v` (`357 passed in 116.35s`); `uv run --frozen ruff check .` (passed); `npm run build` (`tsc -b && vite build`, 36 modules built in `1.96s`) |
+| Last completed milestone | `M7 — API and website MVP` (Note: `P6.4` live `soffice` Calc & `M0` Docker/`make` still pending local tool install) |
+| Next task | P8.1 — `make run` completes end to end on sample data in under 3 minutes (see 03_ROADMAP_AND_TASKS.md) |
+| Sessions so far | 9 (S-001 planning; S-002 Phase 0; S-003 M1; S-004 M2; S-005 M3; S-006 M4; S-007 M5; S-008 Phase 6; S-009 Phase 7/M7) |
 | Blocking open questions | See section 9 of 01_REQUIREMENTS_AND_DECISIONS.md (Open Questions) |
 
 If this table disagrees with 03_ROADMAP_AND_TASKS.md or 05_HISTORY_LOG.md, the roadmap checkboxes and history log win; fix this table.

@@ -1,6 +1,6 @@
 # 03 — Roadmap, Tasks and Milestones
 
-> Last updated: 2026-12-05 (S-008).
+> Last updated: 2026-12-05 (S-009).
 > Legend: `[ ]` not started · `[~]` in progress · `[x]` done (evidence must exist in 05_HISTORY_LOG.md) · `[!]` blocked.
 > No fixed deadline (D-013). Part 1 = Phases 0–8 (done at M8). Part 2 = Phase 9+.
 > Definition of done for any task: tests green (or, for non-code tasks, an artifact exists), evidence recorded in 05, relevant docs updated.
@@ -10,12 +10,12 @@
 
 ## NEXT UP (rewrite at the end of every session)
 
-1. P7.1 — FastAPI endpoints (see 02 section 7)
-2. P7.2 — Frontend decision with the owner (framework and visual design; Q-09)
-3. P7.3 — MVP pages (details in 04): Home, Bond Pricer, Schedule Inspector, Curves & Market Data, Elasticity Lab, Batch & Performance
-4. P7.4 — Error and warning display
-5. P7.5 — Permalinks for a bond setup ("current bond" shared between pages)
-6. Finish P6.4 live `soffice` Calc check (once LibreOffice is installed) and M0 (`P0.4` Docker build, `P0.5` `make test`) once Docker/`make` are installed; `P0.8` coordinator questions when ready
+1. P8.1 — `make run` completes end to end on sample data in under 3 minutes
+2. P8.2 — Docker build verified on a clean machine (once Docker is installed)
+3. P8.3 — SUBMISSION.md (800 words max, PDF template)
+4. P8.4 — README.md (execution flow plus the one run command)
+5. P8.5 — Free hosting plus static fallback (choose provider, Q-10; verify terms F-016)
+6. P8.6 — Freeze rehearsal & P8.7 — Interview kit (plus P6.4 live `soffice` & P0.5 `make` check when installed)
 
 ---
 
@@ -101,19 +101,19 @@
 
 ## PHASE 7 — API and website MVP
 
-- [ ] P7.1 FastAPI endpoints (see 02 section 7)
-- [ ] P7.2 Frontend decision with the owner (framework and visual design; Q-09)
-- [ ] P7.3 MVP pages (details in 04):
-  - [ ] P7.3a Home
-  - [ ] P7.3b Bond Pricer (with Risk panel)
-  - [ ] P7.3c Schedule Inspector
-  - [ ] P7.3d Curves and Market Data
-  - [ ] P7.3e Elasticity Lab
-  - [ ] P7.3f Batch and Performance
-- [ ] P7.4 Error and warning display
-- [ ] P7.5 Permalinks for a bond setup ("current bond" shared between pages)
+- [x] P7.1 FastAPI endpoints (see 02 section 7)
+- [x] P7.2 Frontend decision with the owner (React 18 + Vite + TypeScript; Q-09 resolved in D-025)
+- [x] P7.3 MVP pages (details in 04):
+  - [x] P7.3a Home
+  - [x] P7.3b Bond Pricer (with Risk panel)
+  - [x] P7.3c Schedule Inspector
+  - [x] P7.3d Curves and Market Data
+  - [x] P7.3e Elasticity Lab
+  - [x] P7.3f Batch and Performance
+- [x] P7.4 Error and warning display
+- [x] P7.5 Permalinks for a bond setup ("current bond" shared between pages)
 
-**M7:** a non-technical user can price a bond in the browser and move through all MVP pages.
+**M7 — API and website MVP (ACHIEVED S-009):** 10 FastAPI endpoints + React/Vite MVP built cleanly (`1.96s` Vite build, `357 passed`, PR-010).
 
 ## PHASE 8 — Submission hardening (end of Part 1)
 

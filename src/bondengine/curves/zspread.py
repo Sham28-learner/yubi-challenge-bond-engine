@@ -32,6 +32,8 @@ class CurvePriceResult:
     curve_as_of: date
     snapshot_hash: str
     warnings: tuple[WarningItem, ...]
+    template_name: str | None = None
+    template_verified: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -109,6 +111,8 @@ def price_on_curve(
         curve_as_of=curve.as_of,
         snapshot_hash=curve.snapshot_hash,
         warnings=sched.warnings,
+        template_name=sched.template_name,
+        template_verified=sched.template_verified,
     )
 
 

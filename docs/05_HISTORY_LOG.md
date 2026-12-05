@@ -190,6 +190,30 @@ Session entry template (copy for each new session):
 - **AI mistakes caught (A-IDs):** none.
 - **Open issues / next steps:** Phase 7 — FastAPI endpoints (`P7.1`) and frontend design/framework decision with owner (`P7.2`, `Q-09`). Live `soffice` check when LibreOffice is installed.
 
+### S-009 — 2026-12-05 — Phase 7: FastAPI API & React + Vite MVP Website (M7)
+- **Goals:** implement all 10 FastAPI endpoints (`P7.1`), confirm frontend stack with owner (`P7.2`, `Q-09`), build all 6 MVP pages (`P7.3a`–`P7.3f`), typed error/warning panel (`P7.4`), and shared bond permalinks (`P7.5`).
+- **Tasks completed (IDs):** `P7.1`, `P7.2`, `P7.3a`, `P7.3b`, `P7.3c`, `P7.3d`, `P7.3e`, `P7.3f`, `P7.4`, `P7.5` (**Milestone `M7` achieved**).
+- **Tasks in progress / not finished:** none in Phase 7.
+- **Files created/changed:**
+  - `.gitignore` (ignored `src/web/node_modules/` and `src/web/dist/`)
+  - `Dockerfile` (multi-stage Node 22 Vite build + Python 3.12 uv runtime serving FastAPI + SPA)
+  - `.github/workflows/ci.yml` (added Node 22 build step before Python tests)
+  - `src/bondengine/curves/zspread.py` (added `template_name` & `template_verified` to `CurvePriceResult`)
+  - `src/bondengine/api/__init__.py`, `src/bondengine/api/__main__.py`, `src/bondengine/api/app.py`, `src/bondengine/api/routes.py`, `src/bondengine/api/schemas.py`
+  - `src/web/` (`package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/App.tsx`, `src/main.tsx`, `src/api.ts`, `src/bondState.ts`, `src/types.ts`, `src/styles.css`, `src/components/SharedWidgets.tsx`, `src/pages/{Home,Pricer,Schedule,Curves,Elasticity,Batch}Page.tsx`)
+  - `tests/unit/test_api_endpoints.py`
+  - Updated `docs/00_MASTER.md`, `docs/01_REQUIREMENTS_AND_DECISIONS.md`, `docs/03_ROADMAP_AND_TASKS.md`, `docs/04_PAGES_AND_UX_FLOW.md`, `docs/05_HISTORY_LOG.md`.
+- **Commands run and real outputs (proof):**
+  - `cmd /c npm install` (in `src/web`): `added 71 packages, and audited 72 packages in 14s`, `found 0 vulnerabilities`
+  - `cmd /c npm run build` (in `src/web`): `tsc -b && vite build` -> `36 modules transformed`, `dist/assets/index-D_mAV0qx.js 186.79 kB`, `built in 1.96s`
+  - `uv run --frozen ruff check .`: `All checks passed!`
+  - `uv run --frozen pytest -v`: `357 passed, 2 warnings in 116.35s` (all 9 API + SPA integration tests pass).
+- **Test results (counts, pass/fail):** `357 passed, 0 failed`.
+- **Decisions made (D-IDs) / facts verified (F-IDs):** `D-025` (React 18 + Vite + TypeScript SPA with hash permalinks & custom SVG charts), `D-026` (FastAPI telemetry disabled + HTTP `ApiDecimal`); `Q-09` resolved.
+- **Problems hit and how solved:** (1) `fastapi==0.165.1` `NativeTelemetry` threw `TypeError` with `opentelemetry-api==1.46.0` (`_logs.get_logger` arg mismatch) -> disabled via `telemetry={"tracing": False, "metrics": False, "logs": False}`. (2) `npm.ps1` blocked by PowerShell ExecutionPolicy -> ran `cmd /c npm ...`. (3) `@types/react-dom@^18.3.11` didn't exist -> pinned `^18.3.0`.
+- **AI mistakes caught (A-IDs):** none.
+- **Open issues / next steps:** Phase 8 — Submission hardening (`P8.1`–`P8.7`, Milestone `M8` completing Part 1).
+
 ---
 
 ## 3. Proof records (evidence of work)
@@ -207,6 +231,7 @@ Format: `PR-xxx | date | what was checked | command or method | real output summ
 | PR-007 | 2026-12-05 | Phase 4 risk sensitivities, parallel scenarios, par curve bootstrap, Z-spread, market-data quality & SHA-256 snapshots | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `115 passed` (finite-difference + QuantLib duration/convexity parity, Z-spread round-trip, CSV/JSON hash equivalence); ruff passed | P4.1–P4.6, M4 |
 | PR-008 | 2026-12-05 | Phase 5 layered elasticity, empirical bid book, seeded logistic demand, clearing-yield & revenue-peak solvers, Hypothesis properties | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `123 passed in 6.14s` (finite-difference vs analytic elasticity, monotonic demand, `|ε|=1` at revenue peak, negative sign, sample CSV bid book); ruff passed | P5.1–P5.6, M5 |
 | PR-009 | 2026-12-05 | Phase 6 NumPy batch pricer, 2,000-bond reconciliation, 216+ QuantLib parity harness, Excel formula parity, 5,000-bond benchmark | `uv run --frozen pytest -v`, `uv run --frozen ruff check .`, `uv run --frozen python -m bondengine.batch.benchmark --batch-size 5000 --runs 20 --reconcile-sample 200` | `348 passed in 109.67s`; ruff passed; 229,252 bonds/s price+risk kernel, 23,176 bonds/s yield kernel, 1,046 bonds/s end-to-end, `max_dirty_diff=5.12e-13` | P6.1–P6.5, M6 |
+| PR-010 | 2026-12-05 | Phase 7 FastAPI 10-endpoint API + React 18 / Vite / TS MVP (6 pages) + SPA build | `npm run build`, `uv run --frozen ruff check .`, `uv run --frozen pytest -v` | `tsc -b && vite build` (`36 modules`, `1.96s`); ruff passed; `357 passed in 116.35s` (all 9 API + SPA root tests pass) | P7.1–P7.5, M7 |
 
 Note on PR-001: this check ran on the files in the chat environment, not on the owner's D drive, and it checks internal consistency only (IDs and cross-references), not factual truth. When the files are copied into the repo, the first real session (S-002) should re-run an equivalent check on the files on disk and append the result as PR-002. No test suite, benchmark or parity result exists yet.
 
@@ -218,7 +243,7 @@ Note on PR-001: this check ran on the files in the chat environment, not on the 
 | Tool | Used for | Sessions |
 |---|---|---|
 | Claude (chat interface) | Problem analysis, planning, decisions, documentation drafting, web-search verification of Antigravity docs and LLM free-tier figures | S-001 |
-| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–6 (Gemini 4 Hydrogen) | S-002, S-003, S-004, S-005, S-006, S-007, S-008 |
+| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–7 (Gemini 4 Hydrogen) | S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009 |
 
 ### Entries (genuine events only; add real code-level AI mistakes as they occur)
 

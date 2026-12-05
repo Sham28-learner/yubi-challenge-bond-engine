@@ -1,6 +1,6 @@
 # 01 — Requirements, Constraints, Decisions, Facts Register, Open Questions
 
-> Last updated: 2026-12-05 (S-008). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
+> Last updated: 2026-12-05 (S-009). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
 
 ---
 
@@ -43,7 +43,7 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 | R-08 | Required repo structure | P0, P8 | In progress (skeleton + README.md + Dockerfile created in S-002) |
 | R-09 | One-command run in under 3 minutes on sample data | P8.1 | Not started |
 | R-10 | Strict dependency pinning, clean container build | P0, P8.2 | In progress (`uv.lock` verified on Windows; `Dockerfile` build pending local Docker install) |
-| R-11 | Automated invariant test suites | all phases | In progress (348 tests passing across unit, Hypothesis property, QuantLib & batch reconciliation parity; PR-009) |
+| R-11 | Automated invariant test suites | all phases | In progress (357 tests passing across unit, API, Hypothesis property, QuantLib & batch reconciliation parity; PR-010) |
 | R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | Done for core engine (YAML conventions + 2,000 random bonds reconciled in PR-009) |
 | R-13 | Codebase freeze after cut-off | P8.6 | Not started |
 | R-14 | SUBMISSION.md within 800 words, header plus 8 sections | P8.3 | Not started |
@@ -166,6 +166,14 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 - Why: packing reference schedules into contiguous `(N, M)` `float64` arrays with a boolean flow mask lets NumPy price and differentiate 5,000 bonds in ~21 ms (`~229k bonds/sec` kernel) and solve yields via masked Newton + bisection in ~216 ms (`~23k bonds/sec` kernel) while agreeing with the 34-digit `Decimal` reference path within `5.1e-13` (price) and `9.5e-12` (yield). Separating schedule packing from kernel execution avoids duplicating schedule logic and pinpoints pure-Python packing (`~1,050 bonds/sec`) as the 10x scale bottleneck (`02` §6).
 - Alternative rejected: pure-Python multiprocessing over `Decimal` (slower kernel and harder to vectorize).
 
+### D-025 — React 18 + Vite + TypeScript SPA with hash permalinks & custom SVG charts (`P7.2`, `Q-09`) — ACTIVE (S-009)
+- Why: owner chose React + Vite (`Q-09`). Using TypeScript, custom SVG charts (`SvgLineChart`, zero external chart packages), and base64url hash permalinks (`#/<page>?bond=...`) keeps the frontend build under 2 seconds (~187 kB JS) and ensures FastAPI `StaticFiles` and static fallback hosts never 404 on deep links.
+- Alternative rejected: heavy third-party UI/charting libraries (slower installs and larger container layers).
+
+### D-026 — FastAPI `NativeTelemetry` disabled + HTTP-boundary `ApiDecimal` coercion — ACTIVE (S-009)
+- Why: `fastapi==0.165.1` `NativeTelemetry` raises `TypeError` against `opentelemetry-api==1.46.0` (`_logs.get_logger` signature mismatch); passing `telemetry={"tracing": False, "metrics": False, "logs": False}` resolves it cleanly. `ApiDecimal` converts JSON numbers safely at the HTTP edge while Python domain `TermSheet` still rejects raw floats (`D-017`).
+- Alternative rejected: downgrading FastAPI or weakening domain `ExactDecimal` checks.
+
 ---
 
 ## 5. Day-count and convention scope (to implement; sources to cite in code)
@@ -239,5 +247,5 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | Q-06 | Dirty or clean price in the elasticity formula (proposal: dirty) | Resolved in S-007: default `dirty` (`D-023`), `clean` also supported via `price_basis` | Open |
 | Q-07 | PDF examples cite Problems 4, 7 and 10 though five problems exist — generic? | Coordinator | Open |
 | Q-08 | Rounding rules the evaluators expect for price/accrued | Coordinator / oracles | Open |
-| Q-09 | Frontend technology and visual design of each section | Owner (P7.2) | Open |
+| Q-09 | Frontend technology and visual design of each section | Resolved in S-009 (`D-025`): React 18 + Vite + TypeScript (`src/web/`) | Open |
 | Q-10 | Final hosting provider | Owner (P8.5) | Open |
