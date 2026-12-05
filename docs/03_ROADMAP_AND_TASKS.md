@@ -1,6 +1,6 @@
 # 03 — Roadmap, Tasks and Milestones
 
-> Last updated: 2026-12-05 (S-006).
+> Last updated: 2026-12-05 (S-007).
 > Legend: `[ ]` not started · `[~]` in progress · `[x]` done (evidence must exist in 05_HISTORY_LOG.md) · `[!]` blocked.
 > No fixed deadline (D-013). Part 1 = Phases 0–8 (done at M8). Part 2 = Phase 9+.
 > Definition of done for any task: tests green (or, for non-code tasks, an artifact exists), evidence recorded in 05, relevant docs updated.
@@ -10,13 +10,12 @@
 
 ## NEXT UP (rewrite at the end of every session)
 
-1. P5.1 — Layer 1: dP/dy from the engine
-2. P5.2 — Empirical bid-book demand curve (CSV upload)
-3. P5.3 — One parametric demand model (seeded, labeled "simulation")
-4. P5.4 — Elasticity via the chain rule (decide dirty vs clean price, Q-06)
-5. P5.5 — Clearing-yield solver
-6. P5.6 — Property tests (finite-difference vs analytic, monotonic demand, |ε|=1 at revenue peak, negative sign)
-7. Finish M0 verification (`P0.4` Docker build, `P0.5` `make test`) once Docker and `make` are installed on Windows; `P0.8` coordinator questions when ready
+1. P6.1 — NumPy batch pricer
+2. P6.2 — Benchmark script (bonds/second, p50/p95/p99, environment recorded)
+3. P6.3 — QuantLib parity harness
+4. P6.4 — LibreOffice function parity (PRICE/YIELD/ACCRINT/DURATION)
+5. P6.5 — Fast-vs-reference reconciliation
+6. Finish M0 verification (`P0.4` Docker build, `P0.5` `make test`) once Docker and `make` are installed on Windows; `P0.8` coordinator questions when ready
 
 ---
 
@@ -81,14 +80,14 @@
 
 ## PHASE 5 — Elasticity (D-002)
 
-- [ ] P5.1 Layer 1: dP/dy from the engine
-- [ ] P5.2 Empirical bid-book demand curve (CSV upload)
-- [ ] P5.3 One parametric demand model (seeded, labeled "simulation")
-- [ ] P5.4 Elasticity via the chain rule (decide dirty vs clean price, Q-06)
-- [ ] P5.5 Clearing-yield solver
-- [ ] P5.6 Property tests (finite-difference vs analytic, monotonic demand, |ε|=1 at revenue peak, negative sign)
+- [x] P5.1 Layer 1: dP/dy from the engine
+- [x] P5.2 Empirical bid-book demand curve (CSV upload)
+- [x] P5.3 One parametric demand model (seeded, labeled "simulation")
+- [x] P5.4 Elasticity via the chain rule (`dirty` default, `clean` selectable, Q-06 resolved in D-023)
+- [x] P5.5 Clearing-yield solver
+- [x] P5.6 Property tests (finite-difference vs analytic, monotonic demand, |ε|=1 at revenue peak, negative sign)
 
-**M5:** all P5.6 properties hold.
+**M5 — Elasticity (ACHIEVED S-007):** all P5.6 properties hold (123 passed, PR-008, F-020 verified).
 
 ## PHASE 6 — Throughput and parity
 

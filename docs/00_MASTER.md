@@ -1,7 +1,7 @@
 # 00_MASTER — Yubi Bond Pricing Engine (Problem 1)
 
 > START HERE. Any AI agent working on this project must read this file first, completely.
-> Last updated: 2026-12-05 (Session S-006, Phase 4 / M4 complete).
+> Last updated: 2026-12-05 (Session S-007, Phase 5 / M5 complete).
 
 ---
 
@@ -9,12 +9,12 @@
 
 | Item | Value |
 |---|---|
-| Project phase | Phase 4 (`M4`) complete; Phase 5 (Elasticity) is next. |
-| Code written | Phase 0–3 + `risk/` (Macaulay/modified duration, convexity, DV01, parallel scenario shocks), `curves/` (par bootstrapping, log-linear/linear `ZeroCurve`, Z-spread), `marketdata/` (JSON/CSV snapshot loader, stale/outlier/negative-forward checks, SHA-256 content hashing, `sample_par_curve.json`) |
-| Tests run | `uv run --frozen pytest -v` (`115 passed in 6.66s` prior to 1-line test lint fix; re-verified after edit); `uv run --frozen ruff check .` |
-| Last completed milestone | `M4 — Risk, curves, market data` (Note: `M0` Docker/`make` verification still pending local install) |
-| Next task | P5.1 — Layer 1: dP/dy from the engine (see 03_ROADMAP_AND_TASKS.md) |
-| Sessions so far | 6 (S-001 planning; S-002 Phase 0; S-003 Phase 1/M1; S-004 Phase 2/M2; S-005 Phase 3/M3; S-006 Phase 4/M4) |
+| Project phase | Phase 5 (`M5`) complete; Phase 6 (Throughput and parity) is next. |
+| Code written | Phase 0–4 + `elasticity/` (Layer 1 `dP/dy`, `EmpiricalBidBook` CSV loader, seeded `LogisticDemandModel` + `generate_simulated_bid_book`, chain-rule elasticity, clearing-yield & revenue-peak solvers, `sample_bid_book.csv`) |
+| Tests run | `uv run --frozen pytest -v` (`123 passed in 6.14s`: unit, Hypothesis property, QuantLib parity); `uv run --frozen ruff check .` (passed) |
+| Last completed milestone | `M5 — Elasticity` (Note: `M0` Docker/`make` verification still pending local install) |
+| Next task | P6.1 — NumPy batch pricer (see 03_ROADMAP_AND_TASKS.md) |
+| Sessions so far | 7 (S-001 planning; S-002 Phase 0; S-003 Phase 1/M1; S-004 Phase 2/M2; S-005 Phase 3/M3; S-006 Phase 4/M4; S-007 Phase 5/M5) |
 | Blocking open questions | See section 9 of 01_REQUIREMENTS_AND_DECISIONS.md (Open Questions) |
 
 If this table disagrees with 03_ROADMAP_AND_TASKS.md or 05_HISTORY_LOG.md, the roadmap checkboxes and history log win; fix this table.

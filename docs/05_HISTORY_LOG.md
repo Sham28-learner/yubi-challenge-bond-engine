@@ -149,6 +149,24 @@ Session entry template (copy for each new session):
 - **AI mistakes caught (A-IDs):** none.
 - **Open issues / next steps:** Phase 5 — Elasticity (`P5.1`–`P5.6`, Milestone `M5`, decide `Q-06` dirty vs clean price).
 
+### S-007 — 2026-12-05 — Phase 5: Price elasticity of demand (M5)
+- **Goals:** implement Layer 1 `dP/dy` (`P5.1`), empirical CSV bid-book demand (`P5.2`), seeded logistic demand & simulated bid-book generator (`P5.3`), chain-rule elasticity (`P5.4`), clearing-yield & revenue-peak solvers (`P5.5`), and property tests (`P5.6`).
+- **Tasks completed (IDs):** `P5.1`, `P5.2`, `P5.3`, `P5.4`, `P5.5`, `P5.6` (**Milestone `M5` achieved**).
+- **Tasks in progress / not finished:** none in Phase 5.
+- **Files created/changed:**
+  - `src/bondengine/elasticity/__init__.py`, `src/bondengine/elasticity/demand.py`, `src/bondengine/elasticity/model.py`
+  - `src/bondengine/data/bidbooks/sample_bid_book.csv`
+  - `tests/unit/test_elasticity.py`, `tests/property/test_elasticity_properties.py`
+  - Updated `docs/00_MASTER.md`, `docs/01_REQUIREMENTS_AND_DECISIONS.md`, `docs/03_ROADMAP_AND_TASKS.md`, `docs/05_HISTORY_LOG.md`.
+- **Commands run and real outputs (proof):**
+  - `uv run --frozen pytest -v`: `123 passed in 6.14s`
+  - `uv run --frozen ruff check .`: `All checks passed!`
+- **Test results (counts, pass/fail):** `123 passed, 0 failed`.
+- **Decisions made (D-IDs) / facts verified (F-IDs):** `D-023` (piecewise-linear empirical bid book, Logistic simulation model, `dirty` default per `Q-06`); `F-020` moved to Verified; `R-07` marked Done.
+- **Problems hit and how solved:** `Decimal` unary negation `-x` rounds 34-digit values to the caller's 28-digit default context (`A-003`), causing exact equality assertion failure; switched to `.copy_negate()`.
+- **AI mistakes caught (A-IDs):** `A-003` (Python `Decimal` unary `-` context-rounding assumption).
+- **Open issues / next steps:** Phase 6 — Throughput and parity (`P6.1`–`P6.5`, Milestone `M6`).
+
 ---
 
 ## 3. Proof records (evidence of work)
@@ -164,6 +182,7 @@ Format: `PR-xxx | date | what was checked | command or method | real output summ
 | PR-005 | 2026-12-05 | Phase 2 term-sheet schema, validation, YAML templates, cash-flow schedules, QuantLib schedule parity, Hypothesis invariants | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `88 passed in 3.10s` (`terms` validation, unverified Indian YAML templates, EOM/stubs/options/amortizing/step, QuantLib schedule parity); ruff passed | P2.1–P2.8, M2 |
 | PR-006 | 2026-12-05 | Phase 3 reference PV discounting, dirty/clean/accrued, Newton+Brent yield solver, YTC/YTP/YTW, QuantLib parity, Hypothesis round-trip/monotonicity | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `103 passed in 2.75s` (1e-12 QuantLib price & yield parity, negative/extreme yields, zero/floating, YTW, 50 Hypothesis random bonds); ruff passed | P3.1–P3.7, M3 |
 | PR-007 | 2026-12-05 | Phase 4 risk sensitivities, parallel scenarios, par curve bootstrap, Z-spread, market-data quality & SHA-256 snapshots | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `115 passed` (finite-difference + QuantLib duration/convexity parity, Z-spread round-trip, CSV/JSON hash equivalence); ruff passed | P4.1–P4.6, M4 |
+| PR-008 | 2026-12-05 | Phase 5 layered elasticity, empirical bid book, seeded logistic demand, clearing-yield & revenue-peak solvers, Hypothesis properties | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `123 passed in 6.14s` (finite-difference vs analytic elasticity, monotonic demand, `|ε|=1` at revenue peak, negative sign, sample CSV bid book); ruff passed | P5.1–P5.6, M5 |
 
 Note on PR-001: this check ran on the files in the chat environment, not on the owner's D drive, and it checks internal consistency only (IDs and cross-references), not factual truth. When the files are copied into the repo, the first real session (S-002) should re-run an equivalent check on the files on disk and append the result as PR-002. No test suite, benchmark or parity result exists yet.
 
@@ -175,7 +194,7 @@ Note on PR-001: this check ran on the files in the chat environment, not on the 
 | Tool | Used for | Sessions |
 |---|---|---|
 | Claude (chat interface) | Problem analysis, planning, decisions, documentation drafting, web-search verification of Antigravity docs and LLM free-tier figures | S-001 |
-| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–4 (Gemini 4 Hydrogen) | S-002, S-003, S-004, S-005, S-006 |
+| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–5 (Gemini 4 Hydrogen) | S-002, S-003, S-004, S-005, S-006, S-007 |
 
 ### Entries (genuine events only; add real code-level AI mistakes as they occur)
 
@@ -191,5 +210,12 @@ Note on PR-001: this check ran on the files in the chat environment, not on the 
 - Diagnosis: caught during the re-read/cross-check of the generated files.
 - Fix: the statement was corrected to say only the PDF summary in section 1 is verified.
 - Type: documentation accuracy (not a code bug).
+
+**A-003 — S-007 — Assumed Python `Decimal` unary minus (`-x`) preserves 34-digit precision outside `localcontext`**
+- What the AI did: used `-risk.modified_duration` in a test assertion while `modified_duration` had been computed inside `localcontext(prec=34)`.
+- Why it was a problem: Python `Decimal.__neg__` applies the active thread context precision (`prec=28` by default), silently rounding a 34-digit `Decimal` to 28 digits and breaking exact equality (`Decimal('-3.8654...4713') != Decimal('-3.8654...497')`).
+- Diagnosis: caught immediately by `test_layer1_price_sensitivity_dirty_and_clean` failure in `S-007`.
+- Fix: switched sign flips on high-precision `Decimal` values to `.copy_negate()`, which flips the sign bit without rounding to the caller's context.
+- Type: real code-level precision subtlety (Python `decimal` context semantics).
 
 Note: A-001 and A-002 are honest but non-code entries. SUBMISSION.md should ideally also include real code-level AI flaws (for example wrong day-count rule, off-by-one in stub periods, floats creeping into money math) once the build starts. Do not invent them.

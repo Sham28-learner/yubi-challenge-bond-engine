@@ -1,6 +1,6 @@
 # 01 — Requirements, Constraints, Decisions, Facts Register, Open Questions
 
-> Last updated: 2026-12-05 (S-006). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
+> Last updated: 2026-12-05 (S-007). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
 
 ---
 
@@ -39,11 +39,11 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 | R-04 | Complex term-sheet conventions | P2 | Done (P2.1–P2.3, P2.6–P2.7; PR-005) |
 | R-05 | Day-count fractions | P1 | Done (P1.1, P1.5; PR-004) |
 | R-06 | Cash-flow schedules | P2 | Done (P2.4–P2.8; PR-005) |
-| R-07 | Price elasticity of demand | P5 | Not started |
+| R-07 | Price elasticity of demand | P5 | Done (P5.1–P5.6; PR-008) |
 | R-08 | Required repo structure | P0, P8 | In progress (skeleton + README.md + Dockerfile created in S-002) |
 | R-09 | One-command run in under 3 minutes on sample data | P8.1 | Not started |
 | R-10 | Strict dependency pinning, clean container build | P0, P8.2 | In progress (`uv.lock` verified on Windows; `Dockerfile` build pending local Docker install) |
-| R-11 | Automated invariant test suites | all phases | In progress (115 tests passing across unit, Hypothesis property, and QuantLib parity; PR-007) |
+| R-11 | Automated invariant test suites | all phases | In progress (123 tests passing across unit, Hypothesis property, and QuantLib parity; PR-008) |
 | R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | In progress (YAML convention templates + calendars, no hardcoded bond branches) |
 | R-13 | Codebase freeze after cut-off | P8.6 | Not started |
 | R-14 | SUBMISSION.md within 800 words, header plus 8 sections | P8.3 | Not started |
@@ -158,6 +158,10 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 - Why: Z-spread solves `Σ CF_k * DF(t_k) * exp(-s * t_k) = dirty_target` in pure `Decimal`; market snapshots normalize `Decimal` strings (`canonical_decimal_str`) and sort JSON keys before SHA-256 hashing so CSV and JSON inputs with identical economic data produce identical hashes and byte-identical outputs.
 - Alternative rejected: hashing raw file bytes (white-space, key ordering, or `"2.0"` vs `"2"` would break reproducibility across formats).
 
+### D-023 — Piecewise-linear empirical bid book, Logistic demand simulation, and dirty-price default (Q-06) — ACTIVE (S-007)
+- Why: `EmpiricalBidBook` aggregates bids at identical yields and interpolates cumulative demand piecewise-linearly (non-decreasing in yield, exact finite-difference derivative, exact step clearing yield). `LogisticDemandModel` (`D(y) = d_max / (1 + exp(-k(y - y0)))`, labeled `"simulation"`) gives an analytic `D'(y)` and a unique revenue peak where `|ε| = 1`. `price_basis="dirty"` is default (`Q-06`) because buyers pay dirty price and `P_dirty'(y)/P_dirty(y) = -ModDur`, with `"clean"` also selectable.
+- Alternative rejected: polynomial demand (can become non-monotonic or negative) or fixed clean-only basis.
+
 ---
 
 ## 5. Day-count and convention scope (to implement; sources to cite in code)
@@ -198,6 +202,7 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | F-002 | Antigravity loads `AGENTS.md` / `GEMINI.md` and `.agents/rules/*.md` from the workspace; supports `@file` mentions; rules have size limits (numbers not captured); sources disagree on whether sub-folders are scanned, so keep `AGENTS.md` at the workspace root | antigravity.google rules docs, retrieved via web search in S-001 | 2026-12-05 |
 | F-003 | Antigravity workflows are markdown files invoked via slash command, max 12,000 characters each | antigravity.google rules/workflows docs, S-001 | 2026-12-05 |
 | F-013 | QuantLib 1.44 includes `India(India.NSE)` with 21 holidays in 2024, 15 in 2025, 20 in 2026 (mixing NSE + RBI/Maharashtra bank holidays), and drops to 3 fixed holidays in 2027 (no moving lunar dates past 2026) | Direct inspection of `QuantLib==1.44` (`test_india_calendar_quantlib.py`, PR-004) and NSE 2024–2026 holiday calendars (`india_nse.yaml`) | 2026-12-05 |
+| F-020 | Elasticity chain-rule derivation in D-002 (finite-difference vs analytic, monotonic demand, `|ε| = 1` at revenue peak, negative sign) | Verified in pure `Decimal` via Hypothesis property tests (`test_elasticity_properties.py`, PR-008) | 2026-12-05 |
 
 ### Unverified (to verify; do not treat as fact)
 
@@ -212,7 +217,6 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | F-017 | Groq/Gemini free-tier limits (sources conflicted in S-001: figures like roughly 30 requests/minute and 1,000/day were seen but vary by account and model) | Check the provider consoles |
 | F-018 | RBI G-Sec auction results publish bids received, accepted amount and cut-off yield | Inspect real RBI auction releases |
 | F-019 | Indian tax treatment of bond interest (TDS etc.) | Income-tax primary sources before any post-tax feature |
-| F-020 | Elasticity derivation in D-002 (chain rule, revenue peak at |ε|=1, negative sign) | Property tests in P5.6 |
 | F-021 | Availability and licensing of FBIL/RBI/NSE/BSE data for reuse | Site terms |
 | F-022 | QuantLib pip wheel available for the chosen Python version on Windows and Linux Docker | Windows Python 3.12 wheel (`quantlib==1.44`) installed and imported in S-002; `manylinux_2_24_x86_64` wheel present in `uv.lock`; Linux Docker execution pending local Docker install |
 | F-023 | `uv` lockfile workflow works on Windows and inside the Docker image | `uv 0.13.13` lock/sync verified on Windows in S-002; Docker build pending local Docker install |
@@ -228,7 +232,7 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | Q-03 | Format of the "sample evaluation data" | Coordinator | Open |
 | Q-04 | Is the repo structure check strict about extra top-level files/folders (docs/, Makefile, AGENTS.md) and about the root folder name `yubi-challenge-`? | Coordinator | Open |
 | Q-05 | Confirm the project folder name under `D:\Projects` (placeholder: `yubi-challenge-bond-engine`) | Owner | Resolved in S-002: `D:\Projects\Yubi` |
-| Q-06 | Dirty or clean price in the elasticity formula (proposal: dirty) | Owner decides in P5 | Open |
+| Q-06 | Dirty or clean price in the elasticity formula (proposal: dirty) | Resolved in S-007: default `dirty` (`D-023`), `clean` also supported via `price_basis` | Open |
 | Q-07 | PDF examples cite Problems 4, 7 and 10 though five problems exist — generic? | Coordinator | Open |
 | Q-08 | Rounding rules the evaluators expect for price/accrued | Coordinator / oracles | Open |
 | Q-09 | Frontend technology and visual design of each section | Owner (P7.2) | Open |
