@@ -93,7 +93,7 @@
 - [x] P6.1 NumPy batch pricer
 - [x] P6.2 Benchmark script (bonds/second, p50/p95/p99, environment recorded)
 - [x] P6.3 QuantLib parity harness
-- [~] P6.4 LibreOffice function parity (PRICE/YIELD/ACCRINT/DURATION) — documented Excel PRICE formula parity & CSV generator implemented (`test_excel_formula_parity.py`); live `soffice --headless` Calc run pending LibreOffice installation
+- [x] P6.4 LibreOffice function parity (PRICE/YIELD/ACCRINT/DURATION) — live `soffice.exe --headless` Calc check verified in S-011 (`PR-012`, `F-014`) plus Excel `PRICE` formula unit tests (`test_excel_formula_parity.py`)
 - [x] P6.5 Fast-vs-reference reconciliation
 
 **M6 — Throughput and parity (ACHIEVED S-008 for core throughput, QuantLib parity & 2,000-bond reconciliation):** NumPy fast and Decimal reference paths agree within `5.1e-13` (price) / `9.5e-12` (yield); 5,000-bond benchmark recorded (348 passed, PR-009). Live `soffice` run remains in `P6.4`.

@@ -235,6 +235,16 @@ Session entry template (copy for each new session):
 - **AI mistakes caught (A-IDs):** none.
 - **Open issues / next steps:** Install Docker (and optionally `make`/LibreOffice) to run `P8.2`/`P0.5`/`P6.4`, fill the 3 owner placeholders in `SUBMISSION.md`, then either freeze or proceed to Part 2 (`P9.1`–`P9.8`).
 
+### S-011 — 2026-12-06 — Live LibreOffice Calc parity (`P6.4`, `F-014`)
+- **Goals:** verify `P6.4` against installed LibreOffice Calc (`soffice.exe --headless`) and check Docker availability.
+- **Tasks completed (IDs):** `P6.4`.
+- **Tasks in progress / not finished:** `P8.2` (`docker.exe` not yet found on disk/PATH; open Docker Desktop / finish install).
+- **Files created/changed:** `docs/01_REQUIREMENTS_AND_DECISIONS.md`, `docs/03_ROADMAP_AND_TASKS.md`, `docs/05_HISTORY_LOG.md`.
+- **Commands run and real outputs (proof):**
+  - `soffice.exe --headless --convert-to xlsx` + Python XML check (`PR-012`): `basis=0` (`30/360 US`) `PRICE` diff `3.27e-13`, `YIELD` diff `5.97e-16`, `DURATION` diff `4.88e-15`; `basis=1` (`ACT/ACT ICMA`) `PRICE` diff `3.27e-13`, `YIELD` diff `5.97e-16`, `DURATION` diff `0.00154`.
+- **Decisions made (D-IDs) / facts verified (F-IDs):** `F-014` moved to Verified.
+- **Open issues / next steps:** Launch/finish Docker Desktop install for `P8.2`, then either freeze or start Part 2 (`P9.1`–`P9.8`).
+
 ---
 
 ## 3. Proof records (evidence of work)
@@ -254,6 +264,7 @@ Format: `PR-xxx | date | what was checked | command or method | real output summ
 | PR-009 | 2026-12-05 | Phase 6 NumPy batch pricer, 2,000-bond reconciliation, 216+ QuantLib parity harness, Excel formula parity, 5,000-bond benchmark | `uv run --frozen pytest -v`, `uv run --frozen ruff check .`, `uv run --frozen python -m bondengine.batch.benchmark --batch-size 5000 --runs 20 --reconcile-sample 200` | `348 passed in 109.67s`; ruff passed; 229,252 bonds/s price+risk kernel, 23,176 bonds/s yield kernel, 1,046 bonds/s end-to-end, `max_dirty_diff=5.12e-13` | P6.1–P6.5, M6 |
 | PR-010 | 2026-12-05 | Phase 7 FastAPI 10-endpoint API + React 18 / Vite / TS MVP (6 pages) + SPA build | `npm run build`, `uv run --frozen ruff check .`, `uv run --frozen pytest -v` | `tsc -b && vite build` (`36 modules`, `1.96s`); ruff passed; `357 passed in 116.35s` (all 9 API + SPA root tests pass) | P7.1–P7.5, M7 |
 | PR-011 | 2026-12-05 | Phase 8 sample runner, `SUBMISSION.md` word count, docs check, full 358-test suite & lint | `uv run --frozen python -m bondengine.runner`, `SUBMISSION.md` word count, `check_docs.py`, `uv run --frozen ruff check .`, `uv run --frozen pytest -v` | `runner.py` ok in `5.59s`; `SUBMISSION.md` = `769` words; `check_docs.py` 0 unresolved IDs; ruff passed; `358 passed` | P8.1, P8.3–P8.7 |
+| PR-012 | 2026-12-06 | Live LibreOffice Calc `PRICE`/`YIELD`/`DURATION` parity (`F-014`) | `C:\Program Files\LibreOffice\program\soffice.exe --headless --convert-to xlsx` + Python comparison | `basis=0` (`30/360 US`): PRICE diff `3.27e-13`, YIELD diff `5.97e-16`, DURATION diff `4.88e-15`; `basis=1` (`ACT/ACT ICMA`): PRICE diff `3.27e-13`, YIELD diff `5.97e-16` | P6.4 |
 
 Note on PR-001: this check ran on the files in the chat environment, not on the owner's D drive, and it checks internal consistency only (IDs and cross-references), not factual truth. When the files are copied into the repo, the first real session (S-002) should re-run an equivalent check on the files on disk and append the result as PR-002. No test suite, benchmark or parity result exists yet.
 

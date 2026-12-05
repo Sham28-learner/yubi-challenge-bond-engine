@@ -216,6 +216,7 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | F-013 | QuantLib 1.44 includes `India(India.NSE)` with 21 holidays in 2024, 15 in 2025, 20 in 2026 (mixing NSE + RBI/Maharashtra bank holidays), and drops to 3 fixed holidays in 2027 (no moving lunar dates past 2026) | Direct inspection of `QuantLib==1.44` (`test_india_calendar_quantlib.py`, PR-004) and NSE 2024–2026 holiday calendars (`india_nse.yaml`) | 2026-12-05 |
 | F-020 | Elasticity chain-rule derivation in D-002 (finite-difference vs analytic, monotonic demand, `|ε| = 1` at revenue peak, negative sign) | Verified in pure `Decimal` via Hypothesis property tests (`test_elasticity_properties.py`, PR-008) | 2026-12-05 |
 | F-016 | Free-tier terms: Render Free Docker supports custom `Dockerfile` (750 hrs/mo, 15-min idle spin-down, ephemeral disk); Cloudflare Pages offers unlimited static bandwidth (500 builds/mo, 25 MiB/file); Hugging Face Spaces restricts new Docker compute Spaces to paid PRO/Team plans (Static Spaces free) | Official Render, Cloudflare Pages, and Hugging Face Spaces docs via web search in S-010 | 2026-12-05 |
+| F-014 | LibreOffice Calc evaluates `PRICE`, `YIELD`, and `DURATION`: matches engine on `basis=0` (`30/360 US`) to `3.3e-13` (`PRICE`), `6.0e-16` (`YIELD`), and `4.9e-15` (`DURATION`), and on `basis=1` (`ACT/ACT ICMA`) to `3.3e-13` (`PRICE`) / `6.0e-16` (`YIELD`) with `0.00154` `DURATION` difference | Live `soffice.exe --headless --convert-to xlsx` execution in S-011 (`PR-012`) | 2026-12-06 |
 
 ### Unverified (to verify; do not treat as fact)
 
@@ -224,7 +225,6 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | F-010 | Indian G-Sec conventions (day count, coupon frequency, settlement lag) | FBIL/RBI/FIMMDA primary documents |
 | F-011 | T-bill conventions (believed ACT/365) | RBI/FBIL docs |
 | F-012 | Corporate/retail bond conventions: monthly/quarterly coupons, ACT/365 vs 30/360 per term sheet, record date (typically 15 days before) | SEBI NCS rules, sample term sheets |
-| F-014 | LibreOffice Calc has PRICE, YIELD, ACCRINT, DURATION matching Excel behavior | Run examples in P6.4 |
 | F-015 | Excel PRICE treats the last coupon period with a special formula | Excel/LibreOffice documentation and tests |
 | F-017 | Groq/Gemini free-tier limits (sources conflicted in S-001: figures like roughly 30 requests/minute and 1,000/day were seen but vary by account and model) | Check the provider consoles |
 | F-018 | RBI G-Sec auction results publish bids received, accepted amount and cut-off yield | Inspect real RBI auction releases |
