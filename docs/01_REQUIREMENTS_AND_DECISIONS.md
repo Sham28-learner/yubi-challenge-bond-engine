@@ -1,6 +1,6 @@
 # 01 — Requirements, Constraints, Decisions, Facts Register, Open Questions
 
-> Last updated: 2026-12-05 (S-005). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
+> Last updated: 2026-12-05 (S-006). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
 
 ---
 
@@ -33,9 +33,9 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 
 | ID | Requirement (from PDF) | Planned in | Status |
 |---|---|---|---|
-| R-01 | Deterministic engine (same input gives identical output) | P2–P4, P9.2 | In progress (Phases 1–3 deterministic; snapshot hashing in P4.6) |
+| R-01 | Deterministic engine (same input gives identical output) | P2–P4, P9.2 | Done for core engine + content-hashed snapshots (P4.6, PR-007); replay permalinks in P9.2 |
 | R-02 | High throughput | P6 | Not started |
-| R-03 | Handles market data | P4 | Not started |
+| R-03 | Handles market data | P4 | Done (P4.3–P4.6; PR-007) |
 | R-04 | Complex term-sheet conventions | P2 | Done (P2.1–P2.3, P2.6–P2.7; PR-005) |
 | R-05 | Day-count fractions | P1 | Done (P1.1, P1.5; PR-004) |
 | R-06 | Cash-flow schedules | P2 | Done (P2.4–P2.8; PR-005) |
@@ -43,7 +43,7 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 | R-08 | Required repo structure | P0, P8 | In progress (skeleton + README.md + Dockerfile created in S-002) |
 | R-09 | One-command run in under 3 minutes on sample data | P8.1 | Not started |
 | R-10 | Strict dependency pinning, clean container build | P0, P8.2 | In progress (`uv.lock` verified on Windows; `Dockerfile` build pending local Docker install) |
-| R-11 | Automated invariant test suites | all phases | In progress (103 tests passing across unit, Hypothesis property, and QuantLib parity; PR-006) |
+| R-11 | Automated invariant test suites | all phases | In progress (115 tests passing across unit, Hypothesis property, and QuantLib parity; PR-007) |
 | R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | In progress (YAML convention templates + calendars, no hardcoded bond branches) |
 | R-13 | Codebase freeze after cut-off | P8.6 | Not started |
 | R-14 | SUBMISSION.md within 800 words, header plus 8 sections | P8.3 | Not started |
@@ -149,6 +149,14 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 ### D-020 — Guarded Newton-Raphson with pure-`Decimal` Brent fallback and institutional YTW — ACTIVE (S-005)
 - Why: Newton with analytic `dP/dy` converges quadratically when steps stay inside the bracket `[lo, hi]` (`y > -f`); any out-of-bracket or zero-slope step falls back to pure-`Decimal` Brent (`tol = 1e-12`) for guaranteed convergence even on negative or extreme yields. `yield_to_worst` returns `min(YTM, min(YTCs))`.
 - Alternative rejected: pure Newton (can diverge on steep/negative yields) or float `scipy.optimize.brentq` (violates no-float reference path rule).
+
+### D-021 — Pure-`Decimal` sequential par-curve bootstrapping + log-linear DF / linear zero interpolation — ACTIVE (S-006)
+- Why: sequential deterministic bootstrapping guarantees every input par quote reprices exactly to par (100) without nonlinear curve-fitting local minima or SciPy float dependencies. Log-linear discount-factor interpolation (`z(t)*t` linear, yielding piecewise-constant forward rates) is the default alongside linear zero-rate interpolation (`02` §8).
+- Alternative rejected: parametric Nelson–Siegel optimization as primary method (does not guarantee exact par repricing of input market quotes).
+
+### D-022 — Continuous Z-spread and canonical SHA-256 market-snapshot hashing — ACTIVE (S-006)
+- Why: Z-spread solves `Σ CF_k * DF(t_k) * exp(-s * t_k) = dirty_target` in pure `Decimal`; market snapshots normalize `Decimal` strings (`canonical_decimal_str`) and sort JSON keys before SHA-256 hashing so CSV and JSON inputs with identical economic data produce identical hashes and byte-identical outputs.
+- Alternative rejected: hashing raw file bytes (white-space, key ordering, or `"2.0"` vs `"2"` would break reproducibility across formats).
 
 ---
 

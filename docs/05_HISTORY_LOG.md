@@ -128,6 +128,27 @@ Session entry template (copy for each new session):
 - **AI mistakes caught (A-IDs):** none.
 - **Open issues / next steps:** Phase 4 — Risk, curves, market data (`P4.1`–`P4.6`, Milestone `M4`).
 
+### S-006 — 2026-12-05 — Phase 4: Risk, curves, and market data (M4)
+- **Goals:** implement duration/convexity/DV01 (`P4.1`), parallel scenario shocks (`P4.2`), zero-curve par bootstrapping (`P4.3`), Z-spread solver (`P4.4`), market-data snapshot loader + quality checks (`P4.5`), and SHA-256 content-hashed snapshots (`P4.6`).
+- **Tasks completed (IDs):** `P4.1`, `P4.2`, `P4.3`, `P4.4`, `P4.5`, `P4.6` (**Milestone `M4` achieved**).
+- **Tasks in progress / not finished:** none in Phase 4.
+- **Files created/changed:**
+  - `src/bondengine/errors.py` (added `W_STALE_MARKET_DATA`, `W_MARKET_DATA_OUTLIER`, `W_NEGATIVE_FORWARD`)
+  - `src/bondengine/risk/__init__.py`, `src/bondengine/risk/metrics.py`, `src/bondengine/risk/scenarios.py`
+  - `src/bondengine/curves/__init__.py`, `src/bondengine/curves/zero_curve.py`, `src/bondengine/curves/zspread.py`
+  - `src/bondengine/marketdata/__init__.py`, `src/bondengine/marketdata/snapshots.py`
+  - `src/bondengine/data/curves/sample_par_curve.json`
+  - `tests/unit/test_risk_and_scenarios.py`, `tests/unit/test_curves_and_zspread.py`, `tests/unit/test_marketdata_snapshots.py`
+  - Updated `docs/00_MASTER.md`, `docs/01_REQUIREMENTS_AND_DECISIONS.md`, `docs/03_ROADMAP_AND_TASKS.md`, `docs/05_HISTORY_LOG.md`.
+- **Commands run and real outputs (proof):**
+  - `uv run --frozen pytest -v`: `115 passed` (finite-difference & QuantLib duration/convexity parity, par bootstrapping, Z-spread round-trip, JSON/CSV snapshot hash equivalence).
+  - `uv run --frozen ruff check .`: `All checks passed!`
+- **Test results (counts, pass/fail):** `115 passed, 0 failed`.
+- **Decisions made (D-IDs) / facts verified (F-IDs):** `D-021` (sequential pure-Decimal par bootstrapping + log-linear/linear interpolation), `D-022` (continuous Z-spread + canonical SHA-256 snapshot hashing); `R-01` & `R-03` updated to Done for core engine/snapshots.
+- **Problems hit and how solved:** `ruff` flagged unused `f_hi` in `zero_curve.py` (`F841`) and `"\n".join(...)` in `test_marketdata_snapshots.py` (`FLY002`); cleaned both and re-verified.
+- **AI mistakes caught (A-IDs):** none.
+- **Open issues / next steps:** Phase 5 — Elasticity (`P5.1`–`P5.6`, Milestone `M5`, decide `Q-06` dirty vs clean price).
+
 ---
 
 ## 3. Proof records (evidence of work)
@@ -142,6 +163,7 @@ Format: `PR-xxx | date | what was checked | command or method | real output summ
 | PR-004 | 2026-12-05 | Phase 1 day counts, business-day adjusters, YAML calendar loader, India NSE calendar, leap/EOM edge cases, QuantLib parity | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `60 passed in 3.22s` (all 7 day-count conventions vs QuantLib, Hypothesis additivity/idempotence, `india_nse.yaml` 2024–2026 + missing-year warning); ruff passed | P1.1–P1.5, M1 |
 | PR-005 | 2026-12-05 | Phase 2 term-sheet schema, validation, YAML templates, cash-flow schedules, QuantLib schedule parity, Hypothesis invariants | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `88 passed in 3.10s` (`terms` validation, unverified Indian YAML templates, EOM/stubs/options/amortizing/step, QuantLib schedule parity); ruff passed | P2.1–P2.8, M2 |
 | PR-006 | 2026-12-05 | Phase 3 reference PV discounting, dirty/clean/accrued, Newton+Brent yield solver, YTC/YTP/YTW, QuantLib parity, Hypothesis round-trip/monotonicity | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `103 passed in 2.75s` (1e-12 QuantLib price & yield parity, negative/extreme yields, zero/floating, YTW, 50 Hypothesis random bonds); ruff passed | P3.1–P3.7, M3 |
+| PR-007 | 2026-12-05 | Phase 4 risk sensitivities, parallel scenarios, par curve bootstrap, Z-spread, market-data quality & SHA-256 snapshots | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `115 passed` (finite-difference + QuantLib duration/convexity parity, Z-spread round-trip, CSV/JSON hash equivalence); ruff passed | P4.1–P4.6, M4 |
 
 Note on PR-001: this check ran on the files in the chat environment, not on the owner's D drive, and it checks internal consistency only (IDs and cross-references), not factual truth. When the files are copied into the repo, the first real session (S-002) should re-run an equivalent check on the files on disk and append the result as PR-002. No test suite, benchmark or parity result exists yet.
 
@@ -153,7 +175,7 @@ Note on PR-001: this check ran on the files in the chat environment, not on the 
 | Tool | Used for | Sessions |
 |---|---|---|
 | Claude (chat interface) | Problem analysis, planning, decisions, documentation drafting, web-search verification of Antigravity docs and LLM free-tier figures | S-001 |
-| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–3 (Gemini 4 Hydrogen) | S-002, S-003, S-004, S-005 |
+| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–4 (Gemini 4 Hydrogen) | S-002, S-003, S-004, S-005, S-006 |
 
 ### Entries (genuine events only; add real code-level AI mistakes as they occur)
 

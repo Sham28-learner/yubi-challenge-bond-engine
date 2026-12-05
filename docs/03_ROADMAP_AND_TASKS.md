@@ -1,6 +1,6 @@
 # 03 — Roadmap, Tasks and Milestones
 
-> Last updated: 2026-12-05 (S-005).
+> Last updated: 2026-12-05 (S-006).
 > Legend: `[ ]` not started · `[~]` in progress · `[x]` done (evidence must exist in 05_HISTORY_LOG.md) · `[!]` blocked.
 > No fixed deadline (D-013). Part 1 = Phases 0–8 (done at M8). Part 2 = Phase 9+.
 > Definition of done for any task: tests green (or, for non-code tasks, an artifact exists), evidence recorded in 05, relevant docs updated.
@@ -10,12 +10,12 @@
 
 ## NEXT UP (rewrite at the end of every session)
 
-1. P4.1 — Macaulay and modified duration, convexity, DV01
-2. P4.2 — Scenario shocks (parallel shifts)
-3. P4.3 — Zero-curve bootstrap or Nelson–Siegel (decide method here)
-4. P4.4 — Z-spread
-5. P4.5 — Market-data loader (as-of date, interpolation, stale and outlier checks)
-6. P4.6 — Content-hashed snapshots
+1. P5.1 — Layer 1: dP/dy from the engine
+2. P5.2 — Empirical bid-book demand curve (CSV upload)
+3. P5.3 — One parametric demand model (seeded, labeled "simulation")
+4. P5.4 — Elasticity via the chain rule (decide dirty vs clean price, Q-06)
+5. P5.5 — Clearing-yield solver
+6. P5.6 — Property tests (finite-difference vs analytic, monotonic demand, |ε|=1 at revenue peak, negative sign)
 7. Finish M0 verification (`P0.4` Docker build, `P0.5` `make test`) once Docker and `make` are installed on Windows; `P0.8` coordinator questions when ready
 
 ---
@@ -70,14 +70,14 @@
 
 ## PHASE 4 — Risk, curves, market data
 
-- [ ] P4.1 Macaulay and modified duration, convexity, DV01
-- [ ] P4.2 Scenario shocks (parallel shifts)
-- [ ] P4.3 Zero-curve bootstrap or Nelson–Siegel (decide method here)
-- [ ] P4.4 Z-spread
-- [ ] P4.5 Market-data loader (as-of date, interpolation, stale and outlier checks)
-- [ ] P4.6 Content-hashed snapshots
+- [x] P4.1 Macaulay and modified duration, convexity, DV01
+- [x] P4.2 Scenario shocks (parallel shifts)
+- [x] P4.3 Zero-curve bootstrap or Nelson–Siegel (pure-Decimal par bootstrapping chosen, D-021)
+- [x] P4.4 Z-spread
+- [x] P4.5 Market-data loader (as-of date, interpolation, stale and outlier checks)
+- [x] P4.6 Content-hashed snapshots
 
-**M4:** analytic duration matches a finite-difference check; the same snapshot gives byte-identical output.
+**M4 — Risk, curves, market data (ACHIEVED S-006):** analytic duration/convexity match finite-difference and QuantLib; identical snapshots give byte-identical output (115 passed, PR-007).
 
 ## PHASE 5 — Elasticity (D-002)
 

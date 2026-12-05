@@ -1,0 +1,13 @@
+{
+  "as_of": "2026-12-01",
+  "quote_type": "par",
+  "interpolation": "log_linear",
+  "source": "Illustrative INR benchmark par curve (sample fixture, unverified)",
+  "points": [
+    {"tenor_years": "0.5", "rate": "0.0650", "frequency": 2},
+    {"tenor_years": "1", "rate": "0.0665", "frequency": 2},
+    {"tenor_years": "2", "rate": "0.0680", "frequency": 2},
+    {"tenor_years": "5", "rate": "0.0705", "frequency": 2},
+    {"tenor_years": "10", "rate": "0.0725", "frequency": 2}
+  ]
+}
