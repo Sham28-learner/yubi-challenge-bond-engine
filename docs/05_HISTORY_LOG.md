@@ -111,6 +111,23 @@ Session entry template (copy for each new session):
 - **AI mistakes caught (A-IDs):** none.
 - **Open issues / next steps:** Phase 3 — Pricing core (`P3.1`–`P3.7`, Milestone `M3`).
 
+### S-005 — 2026-12-05 — Phase 3: Pricing core (M3)
+- **Goals:** implement Decimal PV discounting (`P3.1`), dirty/clean/accrued (`P3.2`), Newton+Brent yield solver (`P3.3`), zero/floating variants (`P3.4`), YTC/YTP/YTW (`P3.5`), rounding policy (`P3.6`), and round-trip/monotonicity property tests (`P3.7`).
+- **Tasks completed (IDs):** `P3.1`, `P3.2`, `P3.3`, `P3.4`, `P3.5`, `P3.6`, `P3.7` (**Milestone `M3` achieved**).
+- **Tasks in progress / not finished:** none in Phase 3.
+- **Files created/changed:**
+  - `src/bondengine/pricing/__init__.py`, `src/bondengine/pricing/rounding.py`, `src/bondengine/pricing/reference.py`, `src/bondengine/pricing/yield_solver.py`
+  - `tests/unit/test_pricing_reference.py`, `tests/unit/test_yield_solver.py`, `tests/property/test_pricing_properties.py`
+  - Updated `docs/00_MASTER.md`, `docs/01_REQUIREMENTS_AND_DECISIONS.md`, `docs/03_ROADMAP_AND_TASKS.md`, `docs/05_HISTORY_LOG.md`.
+- **Commands run and real outputs (proof):**
+  - `uv run --frozen pytest -v`: `103 passed in 2.75s`
+  - `uv run --frozen ruff check .`: `All checks passed!`
+- **Test results (counts, pass/fail):** `103 passed, 0 failed`.
+- **Decisions made (D-IDs) / facts verified (F-IDs):** `D-019` (street period compounding, zero-coupon default `f=1`, `REF_PRECISION=34`), `D-020` (guarded Newton + pure-Decimal Brent fallback, institutional YTW); `R-01` & `R-11` updated.
+- **Problems hit and how solved:** (1) `coupon_bps=100, frequency=12` gave `0.01/12` repeating-decimal ULP at 34th digit (`99.99999999999999999999999999996043` vs `100`), updated par property check to `< 1e-25`. (2) QuantLib 1.44 `FixedRateBond.bondYield` requires `ql.BondPrice(98.5, ql.BondPrice.Clean)`. (3) Filtered `"schedule"` out of forwarded `**kwargs` in `yield_to_call`/`yield_to_put`/`yield_to_worst` to prevent duplicate keyword errors.
+- **AI mistakes caught (A-IDs):** none.
+- **Open issues / next steps:** Phase 4 — Risk, curves, market data (`P4.1`–`P4.6`, Milestone `M4`).
+
 ---
 
 ## 3. Proof records (evidence of work)
@@ -124,6 +141,7 @@ Format: `PR-xxx | date | what was checked | command or method | real output summ
 | PR-003 | 2026-12-05 | Phase 0 Python 3.12 + lockfile + smoke tests | `uv sync`, `uv run --frozen pytest -v`, `uv run --frozen ruff check .`, `QuantLib`/`NumPy` import | 30 packages installed in `.venv` (Python 3.12.16); `2 passed in 2.51s`; ruff passed; `QuantLib: 1.44 NumPy: 2.5.5` | P0.3, P0.7 |
 | PR-004 | 2026-12-05 | Phase 1 day counts, business-day adjusters, YAML calendar loader, India NSE calendar, leap/EOM edge cases, QuantLib parity | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `60 passed in 3.22s` (all 7 day-count conventions vs QuantLib, Hypothesis additivity/idempotence, `india_nse.yaml` 2024–2026 + missing-year warning); ruff passed | P1.1–P1.5, M1 |
 | PR-005 | 2026-12-05 | Phase 2 term-sheet schema, validation, YAML templates, cash-flow schedules, QuantLib schedule parity, Hypothesis invariants | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `88 passed in 3.10s` (`terms` validation, unverified Indian YAML templates, EOM/stubs/options/amortizing/step, QuantLib schedule parity); ruff passed | P2.1–P2.8, M2 |
+| PR-006 | 2026-12-05 | Phase 3 reference PV discounting, dirty/clean/accrued, Newton+Brent yield solver, YTC/YTP/YTW, QuantLib parity, Hypothesis round-trip/monotonicity | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `103 passed in 2.75s` (1e-12 QuantLib price & yield parity, negative/extreme yields, zero/floating, YTW, 50 Hypothesis random bonds); ruff passed | P3.1–P3.7, M3 |
 
 Note on PR-001: this check ran on the files in the chat environment, not on the owner's D drive, and it checks internal consistency only (IDs and cross-references), not factual truth. When the files are copied into the repo, the first real session (S-002) should re-run an equivalent check on the files on disk and append the result as PR-002. No test suite, benchmark or parity result exists yet.
 
@@ -135,7 +153,7 @@ Note on PR-001: this check ran on the files in the chat environment, not on the 
 | Tool | Used for | Sessions |
 |---|---|---|
 | Claude (chat interface) | Problem analysis, planning, decisions, documentation drafting, web-search verification of Antigravity docs and LLM free-tier figures | S-001 |
-| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–2 (Gemini 4 Hydrogen) | S-002, S-003, S-004 |
+| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–3 (Gemini 4 Hydrogen) | S-002, S-003, S-004, S-005 |
 
 ### Entries (genuine events only; add real code-level AI mistakes as they occur)
 

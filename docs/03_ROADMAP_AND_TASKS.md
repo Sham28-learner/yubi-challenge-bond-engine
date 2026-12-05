@@ -1,6 +1,6 @@
 # 03 — Roadmap, Tasks and Milestones
 
-> Last updated: 2026-12-05 (S-004).
+> Last updated: 2026-12-05 (S-005).
 > Legend: `[ ]` not started · `[~]` in progress · `[x]` done (evidence must exist in 05_HISTORY_LOG.md) · `[!]` blocked.
 > No fixed deadline (D-013). Part 1 = Phases 0–8 (done at M8). Part 2 = Phase 9+.
 > Definition of done for any task: tests green (or, for non-code tasks, an artifact exists), evidence recorded in 05, relevant docs updated.
@@ -10,14 +10,13 @@
 
 ## NEXT UP (rewrite at the end of every session)
 
-1. P3.1 — PV discounting by period compounding
-2. P3.2 — Dirty, clean and accrued interest
-3. P3.3 — Yield solver (Newton with Brent fallback)
-4. P3.4 — Zero-coupon and floating variants
-5. P3.5 — Yield to call, put and worst
-6. P3.6 — Rounding-policy object
-7. P3.7 — Round-trip and monotonicity property tests
-8. Finish M0 verification (`P0.4` Docker build, `P0.5` `make test`) once Docker and `make` are installed on Windows; `P0.8` coordinator questions when ready
+1. P4.1 — Macaulay and modified duration, convexity, DV01
+2. P4.2 — Scenario shocks (parallel shifts)
+3. P4.3 — Zero-curve bootstrap or Nelson–Siegel (decide method here)
+4. P4.4 — Z-spread
+5. P4.5 — Market-data loader (as-of date, interpolation, stale and outlier checks)
+6. P4.6 — Content-hashed snapshots
+7. Finish M0 verification (`P0.4` Docker build, `P0.5` `make test`) once Docker and `make` are installed on Windows; `P0.8` coordinator questions when ready
 
 ---
 
@@ -59,15 +58,15 @@
 
 ## PHASE 3 — Pricing core
 
-- [ ] P3.1 PV discounting by period compounding
-- [ ] P3.2 Dirty, clean and accrued interest
-- [ ] P3.3 Yield solver (Newton with Brent fallback)
-- [ ] P3.4 Zero-coupon and floating variants
-- [ ] P3.5 Yield to call, put and worst
-- [ ] P3.6 Rounding-policy object
-- [ ] P3.7 Round-trip and monotonicity property tests
+- [x] P3.1 PV discounting by period compounding
+- [x] P3.2 Dirty, clean and accrued interest
+- [x] P3.3 Yield solver (Newton with Brent fallback)
+- [x] P3.4 Zero-coupon and floating variants
+- [x] P3.5 Yield to call, put and worst
+- [x] P3.6 Rounding-policy object
+- [x] P3.7 Round-trip and monotonicity property tests
 
-**M3:** yield(price(y)) == y within tolerance on random bonds; a par bond prices at 100 on a coupon date.
+**M3 — Pricing core (ACHIEVED S-005):** `yield(price(y)) == y` within tolerance (`1e-11`) on random bonds; par bonds price at 100 on coupon dates (103 passed, PR-006).
 
 ## PHASE 4 — Risk, curves, market data
 

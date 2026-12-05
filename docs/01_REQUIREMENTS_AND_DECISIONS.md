@@ -1,6 +1,6 @@
 # 01 — Requirements, Constraints, Decisions, Facts Register, Open Questions
 
-> Last updated: 2026-12-05 (S-004). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
+> Last updated: 2026-12-05 (S-005). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
 
 ---
 
@@ -33,7 +33,7 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 
 | ID | Requirement (from PDF) | Planned in | Status |
 |---|---|---|---|
-| R-01 | Deterministic engine (same input gives identical output) | P2–P4, P9.2 | Not started |
+| R-01 | Deterministic engine (same input gives identical output) | P2–P4, P9.2 | In progress (Phases 1–3 deterministic; snapshot hashing in P4.6) |
 | R-02 | High throughput | P6 | Not started |
 | R-03 | Handles market data | P4 | Not started |
 | R-04 | Complex term-sheet conventions | P2 | Done (P2.1–P2.3, P2.6–P2.7; PR-005) |
@@ -43,7 +43,7 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 | R-08 | Required repo structure | P0, P8 | In progress (skeleton + README.md + Dockerfile created in S-002) |
 | R-09 | One-command run in under 3 minutes on sample data | P8.1 | Not started |
 | R-10 | Strict dependency pinning, clean container build | P0, P8.2 | In progress (`uv.lock` verified on Windows; `Dockerfile` build pending local Docker install) |
-| R-11 | Automated invariant test suites | all phases | In progress (88 tests passing across unit, Hypothesis property, and QuantLib parity; PR-005) |
+| R-11 | Automated invariant test suites | all phases | In progress (103 tests passing across unit, Hypothesis property, and QuantLib parity; PR-006) |
 | R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | In progress (YAML convention templates + calendars, no hardcoded bond branches) |
 | R-13 | Codebase freeze after cut-off | P8.6 | Not started |
 | R-14 | SUBMISSION.md within 800 words, header plus 8 sections | P8.3 | Not started |
@@ -141,6 +141,14 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 ### D-018 — Anchor-relative calendar stepping, quasi-coupon ICMA stubs, and Preceding record/ex dates — ACTIVE (S-004)
 - Why: stepping `k * step_months` from the anchor date prevents day-of-month truncation after shorter months (e.g. `31 -> 28 -> 28`); `ACT/ACT ICMA` stubs split into quasi-coupon periods per ICMA Rule 251; `record_date` adjusts `Preceding` from `payment_date - record_date_days` and `ex_date` steps `settlement_days` business days backward from `record_date`.
 - Alternative rejected: iterative single-period stepping (loses anchor day `31` after February).
+
+### D-019 — Street period compounding (`w + k - 1`), zero-coupon default `f = 1`, and 34-digit Decimal precision — ACTIVE (S-005)
+- Why: period compounding `P = Σ CF_k / (1 + y/f)^(w + k - 1)` matches `02` §4.1 and QuantLib on `ACT/ACT ICMA` & `30/360 US` while guaranteeing par bonds price at 100 on coupon dates; `REF_PRECISION = 34` (decimal128) with Horner evaluation on regular coupon dates keeps numerical error below `1e-25`. Zero-coupon bonds default `compounding_frequency = 1` unless overridden.
+- Alternative rejected: `daycount_exact` discounting (`f * yearFraction`) as default (causes `ACT/365F` par bonds on leap years to deviate slightly from 100, e.g. `99.999616` in QuantLib).
+
+### D-020 — Guarded Newton-Raphson with pure-`Decimal` Brent fallback and institutional YTW — ACTIVE (S-005)
+- Why: Newton with analytic `dP/dy` converges quadratically when steps stay inside the bracket `[lo, hi]` (`y > -f`); any out-of-bracket or zero-slope step falls back to pure-`Decimal` Brent (`tol = 1e-12`) for guaranteed convergence even on negative or extreme yields. `yield_to_worst` returns `min(YTM, min(YTCs))`.
+- Alternative rejected: pure Newton (can diverge on steep/negative yields) or float `scipy.optimize.brentq` (violates no-float reference path rule).
 
 ---
 
