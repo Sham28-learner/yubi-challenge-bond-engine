@@ -1,7 +1,7 @@
 # 00_MASTER — Yubi Bond Pricing Engine (Problem 1)
 
 > START HERE. Any AI agent working on this project must read this file first, completely.
-> Last updated: 2026-12-05 (Session S-007, Phase 5 / M5 complete).
+> Last updated: 2026-12-05 (Session S-008, Phase 6 / M6 complete except live LibreOffice soffice run).
 
 ---
 
@@ -9,12 +9,12 @@
 
 | Item | Value |
 |---|---|
-| Project phase | Phase 5 (`M5`) complete; Phase 6 (Throughput and parity) is next. |
-| Code written | Phase 0–4 + `elasticity/` (Layer 1 `dP/dy`, `EmpiricalBidBook` CSV loader, seeded `LogisticDemandModel` + `generate_simulated_bid_book`, chain-rule elasticity, clearing-yield & revenue-peak solvers, `sample_bid_book.csv`) |
-| Tests run | `uv run --frozen pytest -v` (`123 passed in 6.14s`: unit, Hypothesis property, QuantLib parity); `uv run --frozen ruff check .` (passed) |
-| Last completed milestone | `M5 — Elasticity` (Note: `M0` Docker/`make` verification still pending local install) |
-| Next task | P6.1 — NumPy batch pricer (see 03_ROADMAP_AND_TASKS.md) |
-| Sessions so far | 7 (S-001 planning; S-002 Phase 0; S-003 Phase 1/M1; S-004 Phase 2/M2; S-005 Phase 3/M3; S-006 Phase 4/M4; S-007 Phase 5/M5) |
+| Project phase | Phase 6 (`M6` core throughput & QuantLib parity) complete; Phase 7 (API and website MVP) is next. |
+| Code written | Phase 0–5 + `batch/` (vectorized NumPy pricer/yield solver `pricer.py`, `reconcile.py`, `benchmark.py`, `calc_oracle.py`) |
+| Tests run | `uv run --frozen pytest -v` (`348 passed in 109.67s`: 2,000-bond reconciliation, 216+ QuantLib parity harness, Excel formula parity, benchmark smoke); `uv run --frozen ruff check .` (passed) |
+| Last completed milestone | `M6 — Throughput and parity` (`P6.4` live `soffice` Calc execution still `[~]` pending LibreOffice install; `M0` Docker/`make` pending local install) |
+| Next task | P7.1 — FastAPI endpoints (see 03_ROADMAP_AND_TASKS.md) |
+| Sessions so far | 8 (S-001 planning; S-002 Phase 0; S-003 M1; S-004 M2; S-005 M3; S-006 M4; S-007 M5; S-008 Phase 6) |
 | Blocking open questions | See section 9 of 01_REQUIREMENTS_AND_DECISIONS.md (Open Questions) |
 
 If this table disagrees with 03_ROADMAP_AND_TASKS.md or 05_HISTORY_LOG.md, the roadmap checkboxes and history log win; fix this table.

@@ -1,6 +1,6 @@
 # 03 — Roadmap, Tasks and Milestones
 
-> Last updated: 2026-12-05 (S-007).
+> Last updated: 2026-12-05 (S-008).
 > Legend: `[ ]` not started · `[~]` in progress · `[x]` done (evidence must exist in 05_HISTORY_LOG.md) · `[!]` blocked.
 > No fixed deadline (D-013). Part 1 = Phases 0–8 (done at M8). Part 2 = Phase 9+.
 > Definition of done for any task: tests green (or, for non-code tasks, an artifact exists), evidence recorded in 05, relevant docs updated.
@@ -10,12 +10,12 @@
 
 ## NEXT UP (rewrite at the end of every session)
 
-1. P6.1 — NumPy batch pricer
-2. P6.2 — Benchmark script (bonds/second, p50/p95/p99, environment recorded)
-3. P6.3 — QuantLib parity harness
-4. P6.4 — LibreOffice function parity (PRICE/YIELD/ACCRINT/DURATION)
-5. P6.5 — Fast-vs-reference reconciliation
-6. Finish M0 verification (`P0.4` Docker build, `P0.5` `make test`) once Docker and `make` are installed on Windows; `P0.8` coordinator questions when ready
+1. P7.1 — FastAPI endpoints (see 02 section 7)
+2. P7.2 — Frontend decision with the owner (framework and visual design; Q-09)
+3. P7.3 — MVP pages (details in 04): Home, Bond Pricer, Schedule Inspector, Curves & Market Data, Elasticity Lab, Batch & Performance
+4. P7.4 — Error and warning display
+5. P7.5 — Permalinks for a bond setup ("current bond" shared between pages)
+6. Finish P6.4 live `soffice` Calc check (once LibreOffice is installed) and M0 (`P0.4` Docker build, `P0.5` `make test`) once Docker/`make` are installed; `P0.8` coordinator questions when ready
 
 ---
 
@@ -91,13 +91,13 @@
 
 ## PHASE 6 — Throughput and parity
 
-- [ ] P6.1 NumPy batch pricer
-- [ ] P6.2 Benchmark script (bonds/second, p50/p95/p99, environment recorded)
-- [ ] P6.3 QuantLib parity harness
-- [ ] P6.4 LibreOffice function parity (PRICE/YIELD/ACCRINT/DURATION)
-- [ ] P6.5 Fast-vs-reference reconciliation
+- [x] P6.1 NumPy batch pricer
+- [x] P6.2 Benchmark script (bonds/second, p50/p95/p99, environment recorded)
+- [x] P6.3 QuantLib parity harness
+- [~] P6.4 LibreOffice function parity (PRICE/YIELD/ACCRINT/DURATION) — documented Excel PRICE formula parity & CSV generator implemented (`test_excel_formula_parity.py`); live `soffice --headless` Calc run pending LibreOffice installation
+- [x] P6.5 Fast-vs-reference reconciliation
 
-**M6:** fast and reference paths agree on thousands of random bonds; benchmark results recorded.
+**M6 — Throughput and parity (ACHIEVED S-008 for core throughput, QuantLib parity & 2,000-bond reconciliation):** NumPy fast and Decimal reference paths agree within `5.1e-13` (price) / `9.5e-12` (yield); 5,000-bond benchmark recorded (348 passed, PR-009). Live `soffice` run remains in `P6.4`.
 
 ## PHASE 7 — API and website MVP
 

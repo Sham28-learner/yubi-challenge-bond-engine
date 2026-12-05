@@ -11,4 +11,4 @@ run:
 	@echo "End-to-end CLI/API runner will be wired in later phases (P8.1)."
 
 bench:
-	@echo "Benchmark harness will be implemented in Phase 6 (P6.2)."
+	uv run --frozen python -m bondengine.batch.benchmark

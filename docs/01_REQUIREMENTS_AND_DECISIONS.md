@@ -1,6 +1,6 @@
 # 01 — Requirements, Constraints, Decisions, Facts Register, Open Questions
 
-> Last updated: 2026-12-05 (S-007). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
+> Last updated: 2026-12-05 (S-008). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
 
 ---
 
@@ -34,7 +34,7 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 | ID | Requirement (from PDF) | Planned in | Status |
 |---|---|---|---|
 | R-01 | Deterministic engine (same input gives identical output) | P2–P4, P9.2 | Done for core engine + content-hashed snapshots (P4.6, PR-007); replay permalinks in P9.2 |
-| R-02 | High throughput | P6 | Not started |
+| R-02 | High throughput | P6 | Done (P6.1, P6.2, P6.5; PR-009: 229k bonds/s price+risk kernel, 23k bonds/s yield kernel, 1,046 bonds/s end-to-end) |
 | R-03 | Handles market data | P4 | Done (P4.3–P4.6; PR-007) |
 | R-04 | Complex term-sheet conventions | P2 | Done (P2.1–P2.3, P2.6–P2.7; PR-005) |
 | R-05 | Day-count fractions | P1 | Done (P1.1, P1.5; PR-004) |
@@ -43,14 +43,14 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 | R-08 | Required repo structure | P0, P8 | In progress (skeleton + README.md + Dockerfile created in S-002) |
 | R-09 | One-command run in under 3 minutes on sample data | P8.1 | Not started |
 | R-10 | Strict dependency pinning, clean container build | P0, P8.2 | In progress (`uv.lock` verified on Windows; `Dockerfile` build pending local Docker install) |
-| R-11 | Automated invariant test suites | all phases | In progress (123 tests passing across unit, Hypothesis property, and QuantLib parity; PR-008) |
-| R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | In progress (YAML convention templates + calendars, no hardcoded bond branches) |
+| R-11 | Automated invariant test suites | all phases | In progress (348 tests passing across unit, Hypothesis property, QuantLib & batch reconciliation parity; PR-009) |
+| R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | Done for core engine (YAML conventions + 2,000 random bonds reconciled in PR-009) |
 | R-13 | Codebase freeze after cut-off | P8.6 | Not started |
 | R-14 | SUBMISSION.md within 800 words, header plus 8 sections | P8.3 | Not started |
 | R-15 | Submission info (name and roll, problem id, repo URL, frozen SHA) | P8.6 | Not started |
 | R-16 | AI Assistance Audit Log with at least one real AI flaw | continuous (05) | In progress (log exists, see 05) |
 | R-17 | Live defense, adapting to modified constraints | P8.7 | Not started |
-| R-18 | Benchmarks with stated environment parameters and baseline assumptions | P6, P8.3 | Not started |
+| R-18 | Benchmarks with stated environment parameters and baseline assumptions | P6, P8.3 | In progress (measured in S-008 / PR-009; summary for SUBMISSION.md in P8.3) |
 | R-19 | Trade-off analysis and 10x scale bottlenecks | P8.3 | Not started |
 
 ---
@@ -161,6 +161,10 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 ### D-023 — Piecewise-linear empirical bid book, Logistic demand simulation, and dirty-price default (Q-06) — ACTIVE (S-007)
 - Why: `EmpiricalBidBook` aggregates bids at identical yields and interpolates cumulative demand piecewise-linearly (non-decreasing in yield, exact finite-difference derivative, exact step clearing yield). `LogisticDemandModel` (`D(y) = d_max / (1 + exp(-k(y - y0)))`, labeled `"simulation"`) gives an analytic `D'(y)` and a unique revenue peak where `|ε| = 1`. `price_basis="dirty"` is default (`Q-06`) because buyers pay dirty price and `P_dirty'(y)/P_dirty(y) = -ModDur`, with `"clean"` also selectable.
 - Alternative rejected: polynomial demand (can become non-monotonic or negative) or fixed clean-only basis.
+
+### D-024 — Padded `(N, M)` float64 NumPy tensor batch pricer + masked Newton/bisection solver — ACTIVE (S-008)
+- Why: packing reference schedules into contiguous `(N, M)` `float64` arrays with a boolean flow mask lets NumPy price and differentiate 5,000 bonds in ~21 ms (`~229k bonds/sec` kernel) and solve yields via masked Newton + bisection in ~216 ms (`~23k bonds/sec` kernel) while agreeing with the 34-digit `Decimal` reference path within `5.1e-13` (price) and `9.5e-12` (yield). Separating schedule packing from kernel execution avoids duplicating schedule logic and pinpoints pure-Python packing (`~1,050 bonds/sec`) as the 10x scale bottleneck (`02` §6).
+- Alternative rejected: pure-Python multiprocessing over `Decimal` (slower kernel and harder to vectorize).
 
 ---
 

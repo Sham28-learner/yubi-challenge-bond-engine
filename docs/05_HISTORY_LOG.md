@@ -167,6 +167,29 @@ Session entry template (copy for each new session):
 - **AI mistakes caught (A-IDs):** `A-003` (Python `Decimal` unary `-` context-rounding assumption).
 - **Open issues / next steps:** Phase 6 — Throughput and parity (`P6.1`–`P6.5`, Milestone `M6`).
 
+### S-008 — 2026-12-05 — Phase 6: Throughput, benchmark, QuantLib & reconciliation parity (M6)
+- **Goals:** implement vectorized NumPy batch pricer (`P6.1`), throughput benchmark harness (`P6.2`), QuantLib parity harness (`P6.3`), Excel/LibreOffice Calc parity helper (`P6.4`), and 2,000-bond fast-vs-reference reconciliation (`P6.5`).
+- **Tasks completed (IDs):** `P6.1`, `P6.2`, `P6.3`, `P6.5` (**Milestone `M6` core achieved**).
+- **Tasks in progress / not finished:** `P6.4` (documented Excel `PRICE` formula parity + `soffice --headless` runner verified in unit tests; live LibreOffice execution pending local `soffice` install).
+- **Files created/changed:**
+  - `Makefile` (wired `bench` target)
+  - `src/bondengine/batch/__init__.py`, `src/bondengine/batch/pricer.py`, `src/bondengine/batch/reconcile.py`, `src/bondengine/batch/benchmark.py`, `src/bondengine/batch/calc_oracle.py`
+  - `tests/unit/test_batch_pricer.py`, `tests/parity/test_batch_reconciliation.py`, `tests/parity/test_quantlib_harness.py`, `tests/parity/test_excel_formula_parity.py`, `tests/perf/test_benchmark_smoke.py`
+  - Updated `docs/00_MASTER.md`, `docs/01_REQUIREMENTS_AND_DECISIONS.md`, `docs/03_ROADMAP_AND_TASKS.md`, `docs/05_HISTORY_LOG.md`.
+- **Commands run and real outputs (proof):**
+  - `uv run --frozen pytest -v`: `348 passed in 109.67s`
+  - `uv run --frozen ruff check .`: `All checks passed!`
+  - `uv run --frozen python -m bondengine.batch.benchmark --batch-size 5000 --runs 20 --reconcile-sample 200` (Windows 11, 12 CPUs, Python 3.12.16, NumPy 2.5.5, seed `20261205`):
+    - Pack: `4757.8 ms` (`1050.9 bonds/sec`)
+    - Price+Risk kernel: `p50=21.01 ms`, `p95=29.16 ms`, `p99=30.79 ms` (`229,252 bonds/sec`)
+    - Yield-solve kernel: `p50=213.97 ms`, `p95=244.13 ms`, `p99=255.43 ms` (`23,176 bonds/sec`)
+    - End-to-end: `1,046.1 bonds/sec`; 200-bond reconciliation passed (`max_dirty_diff=5.12e-13`, `max_yield_diff=9.51e-12`)
+- **Test results (counts, pass/fail):** `348 passed, 0 failed`.
+- **Decisions made (D-IDs) / facts verified (F-IDs):** `D-024` (padded `(N, M)` float64 batch pricer + masked Newton/bisection solver); `R-02` & `R-12` marked Done; `R-18` updated.
+- **Problems hit and how solved:** (1) `reconcile_batch_vs_reference` initially rebuilt schedules 3x per bond -> cached schedule once per bond (`schedule=sched`). (2) Excel `PRICE(basis=3)` uses fixed `100*rate/freq` coupons while our `ACT/365F` uses `actual_days/365` -> documented & tested separately. (3) Importing `benchmark` in `batch/__init__.py` triggered Python `-m` `RuntimeWarning` -> removed from `__init__.py`.
+- **AI mistakes caught (A-IDs):** none.
+- **Open issues / next steps:** Phase 7 — FastAPI endpoints (`P7.1`) and frontend design/framework decision with owner (`P7.2`, `Q-09`). Live `soffice` check when LibreOffice is installed.
+
 ---
 
 ## 3. Proof records (evidence of work)
@@ -183,6 +206,7 @@ Format: `PR-xxx | date | what was checked | command or method | real output summ
 | PR-006 | 2026-12-05 | Phase 3 reference PV discounting, dirty/clean/accrued, Newton+Brent yield solver, YTC/YTP/YTW, QuantLib parity, Hypothesis round-trip/monotonicity | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `103 passed in 2.75s` (1e-12 QuantLib price & yield parity, negative/extreme yields, zero/floating, YTW, 50 Hypothesis random bonds); ruff passed | P3.1–P3.7, M3 |
 | PR-007 | 2026-12-05 | Phase 4 risk sensitivities, parallel scenarios, par curve bootstrap, Z-spread, market-data quality & SHA-256 snapshots | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `115 passed` (finite-difference + QuantLib duration/convexity parity, Z-spread round-trip, CSV/JSON hash equivalence); ruff passed | P4.1–P4.6, M4 |
 | PR-008 | 2026-12-05 | Phase 5 layered elasticity, empirical bid book, seeded logistic demand, clearing-yield & revenue-peak solvers, Hypothesis properties | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `123 passed in 6.14s` (finite-difference vs analytic elasticity, monotonic demand, `|ε|=1` at revenue peak, negative sign, sample CSV bid book); ruff passed | P5.1–P5.6, M5 |
+| PR-009 | 2026-12-05 | Phase 6 NumPy batch pricer, 2,000-bond reconciliation, 216+ QuantLib parity harness, Excel formula parity, 5,000-bond benchmark | `uv run --frozen pytest -v`, `uv run --frozen ruff check .`, `uv run --frozen python -m bondengine.batch.benchmark --batch-size 5000 --runs 20 --reconcile-sample 200` | `348 passed in 109.67s`; ruff passed; 229,252 bonds/s price+risk kernel, 23,176 bonds/s yield kernel, 1,046 bonds/s end-to-end, `max_dirty_diff=5.12e-13` | P6.1–P6.5, M6 |
 
 Note on PR-001: this check ran on the files in the chat environment, not on the owner's D drive, and it checks internal consistency only (IDs and cross-references), not factual truth. When the files are copied into the repo, the first real session (S-002) should re-run an equivalent check on the files on disk and append the result as PR-002. No test suite, benchmark or parity result exists yet.
 
@@ -194,7 +218,7 @@ Note on PR-001: this check ran on the files in the chat environment, not on the 
 | Tool | Used for | Sessions |
 |---|---|---|
 | Claude (chat interface) | Problem analysis, planning, decisions, documentation drafting, web-search verification of Antigravity docs and LLM free-tier figures | S-001 |
-| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–5 (Gemini 4 Hydrogen) | S-002, S-003, S-004, S-005, S-006, S-007 |
+| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–6 (Gemini 4 Hydrogen) | S-002, S-003, S-004, S-005, S-006, S-007, S-008 |
 
 ### Entries (genuine events only; add real code-level AI mistakes as they occur)
 
