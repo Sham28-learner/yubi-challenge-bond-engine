@@ -40,3 +40,4 @@ Thumbs.db
 # Frontend (built by Vite)
 src/web/node_modules/
 src/web/dist/
+*.tsbuildinfo

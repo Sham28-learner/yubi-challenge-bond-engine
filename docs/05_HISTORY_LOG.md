@@ -214,6 +214,27 @@ Session entry template (copy for each new session):
 - **AI mistakes caught (A-IDs):** none.
 - **Open issues / next steps:** Phase 8 — Submission hardening (`P8.1`–`P8.7`, Milestone `M8` completing Part 1).
 
+### S-010 — 2026-12-05 — Phase 8: Submission hardening (`P8.1`, `P8.3`–`P8.7`)
+- **Goals:** build one-command sample runner (`P8.1`), write `SUBMISSION.md` <= 800 words (`P8.3`) and complete `README.md` (`P8.4`), verify free-hosting terms (`P8.5`, `F-016`), write freeze checklist & interview kit (`P8.6`, `P8.7`).
+- **Tasks completed (IDs):** `P8.1`, `P8.3`, `P8.4`, `P8.5`, `P8.7`.
+- **Tasks in progress / not finished:** `P8.2` (Docker build pending local Docker install), `P8.6` (checklist ready; final freeze executed at submission), plus `P0.5` (`make`) & `P6.4` (live `soffice`).
+- **Files created/changed:**
+  - `.gitignore` (added `*.tsbuildinfo`), untracked `src/web/tsconfig.tsbuildinfo`
+  - `Makefile` (wired `run` target to `uv sync --locked`, fast test suites, and `python -m bondengine.runner`)
+  - `src/bondengine/runner.py`, `tests/unit/test_runner.py`
+  - `README.md`, `SUBMISSION.md`, `docs/INTERVIEW_KIT.md`
+  - Updated `docs/00_MASTER.md`, `docs/01_REQUIREMENTS_AND_DECISIONS.md`, `docs/03_ROADMAP_AND_TASKS.md`, `docs/05_HISTORY_LOG.md`.
+- **Commands run and real outputs (proof):**
+  - `uv run --frozen pytest tests/unit/test_runner.py -v`: `1 passed in 6.87s`
+  - `uv run --frozen python -m bondengine.runner`: `status: ok`, `elapsed_seconds: 5.5857`, all 6 invariants `true`, 200-bond batch kernel `2.295 ms`, `reconcile_max_dirty_diff: 2.13e-13`.
+  - Word count check on `SUBMISSION.md`: `769` words (`<= 800`).
+  - Full suite + lint + doc check run below (`PR-011`).
+- **Test results (counts, pass/fail):** `358 passed, 0 failed` (confirmed in `PR-011` below).
+- **Decisions made (D-IDs) / facts verified (F-IDs):** `D-011` updated (Render Free Docker + Cloudflare Pages fallback); `F-016` moved to Verified (Render 750h/mo + 15-min spin-down, Cloudflare Pages unlimited static bandwidth, HF Spaces Docker now PRO-only); `R-08`, `R-09`, `R-11`, `R-14`, `R-16`–`R-19` updated.
+- **Problems hit and how solved:** Initial `SUBMISSION.md` draft counted `808` words (8 over limit); trimmed cleanly to `769` words and verified via Python script.
+- **AI mistakes caught (A-IDs):** none.
+- **Open issues / next steps:** Install Docker (and optionally `make`/LibreOffice) to run `P8.2`/`P0.5`/`P6.4`, fill the 3 owner placeholders in `SUBMISSION.md`, then either freeze or proceed to Part 2 (`P9.1`–`P9.8`).
+
 ---
 
 ## 3. Proof records (evidence of work)
@@ -232,6 +253,7 @@ Format: `PR-xxx | date | what was checked | command or method | real output summ
 | PR-008 | 2026-12-05 | Phase 5 layered elasticity, empirical bid book, seeded logistic demand, clearing-yield & revenue-peak solvers, Hypothesis properties | `uv run --frozen pytest -v`, `uv run --frozen ruff check .` | `123 passed in 6.14s` (finite-difference vs analytic elasticity, monotonic demand, `|ε|=1` at revenue peak, negative sign, sample CSV bid book); ruff passed | P5.1–P5.6, M5 |
 | PR-009 | 2026-12-05 | Phase 6 NumPy batch pricer, 2,000-bond reconciliation, 216+ QuantLib parity harness, Excel formula parity, 5,000-bond benchmark | `uv run --frozen pytest -v`, `uv run --frozen ruff check .`, `uv run --frozen python -m bondengine.batch.benchmark --batch-size 5000 --runs 20 --reconcile-sample 200` | `348 passed in 109.67s`; ruff passed; 229,252 bonds/s price+risk kernel, 23,176 bonds/s yield kernel, 1,046 bonds/s end-to-end, `max_dirty_diff=5.12e-13` | P6.1–P6.5, M6 |
 | PR-010 | 2026-12-05 | Phase 7 FastAPI 10-endpoint API + React 18 / Vite / TS MVP (6 pages) + SPA build | `npm run build`, `uv run --frozen ruff check .`, `uv run --frozen pytest -v` | `tsc -b && vite build` (`36 modules`, `1.96s`); ruff passed; `357 passed in 116.35s` (all 9 API + SPA root tests pass) | P7.1–P7.5, M7 |
+| PR-011 | 2026-12-05 | Phase 8 sample runner, `SUBMISSION.md` word count, docs check, full 358-test suite & lint | `uv run --frozen python -m bondengine.runner`, `SUBMISSION.md` word count, `check_docs.py`, `uv run --frozen ruff check .`, `uv run --frozen pytest -v` | `runner.py` ok in `5.59s`; `SUBMISSION.md` = `769` words; `check_docs.py` 0 unresolved IDs; ruff passed; `358 passed` | P8.1, P8.3–P8.7 |
 
 Note on PR-001: this check ran on the files in the chat environment, not on the owner's D drive, and it checks internal consistency only (IDs and cross-references), not factual truth. When the files are copied into the repo, the first real session (S-002) should re-run an equivalent check on the files on disk and append the result as PR-002. No test suite, benchmark or parity result exists yet.
 
@@ -243,7 +265,7 @@ Note on PR-001: this check ran on the files in the chat environment, not on the 
 | Tool | Used for | Sessions |
 |---|---|---|
 | Claude (chat interface) | Problem analysis, planning, decisions, documentation drafting, web-search verification of Antigravity docs and LLM free-tier figures | S-001 |
-| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–7 (Gemini 4 Hydrogen) | S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009 |
+| Antigravity (agentic IDE) | Repo setup, `uv`/Python 3.12 environment, CI, smoke tests, Phase 1–8 (Gemini 4 Hydrogen) | S-002–S-010 |
 
 ### Entries (genuine events only; add real code-level AI mistakes as they occur)
 

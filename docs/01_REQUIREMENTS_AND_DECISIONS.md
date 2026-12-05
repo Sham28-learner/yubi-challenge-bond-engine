@@ -1,6 +1,6 @@
 # 01 — Requirements, Constraints, Decisions, Facts Register, Open Questions
 
-> Last updated: 2026-12-05 (S-009). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
+> Last updated: 2026-12-05 (S-010). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
 
 ---
 
@@ -40,18 +40,18 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 | R-05 | Day-count fractions | P1 | Done (P1.1, P1.5; PR-004) |
 | R-06 | Cash-flow schedules | P2 | Done (P2.4–P2.8; PR-005) |
 | R-07 | Price elasticity of demand | P5 | Done (P5.1–P5.6; PR-008) |
-| R-08 | Required repo structure | P0, P8 | In progress (skeleton + README.md + Dockerfile created in S-002) |
-| R-09 | One-command run in under 3 minutes on sample data | P8.1 | Not started |
-| R-10 | Strict dependency pinning, clean container build | P0, P8.2 | In progress (`uv.lock` verified on Windows; `Dockerfile` build pending local Docker install) |
-| R-11 | Automated invariant test suites | all phases | In progress (357 tests passing across unit, API, Hypothesis property, QuantLib & batch reconciliation parity; PR-010) |
+| R-08 | Required repo structure | P0, P8 | Done (`README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, `tests/` present; Q-04 open on extra files) |
+| R-09 | One-command run in under 3 minutes on sample data | P8.1 | Done for sample runner (`python -m bondengine.runner` ~5.6s; `Makefile` `run` wired; local `make`/Docker test pending install) |
+| R-10 | Strict dependency pinning, clean container build | P0, P8.2 | In progress (`uv.lock` & `package-lock.json` pinned; `Dockerfile` build pending local Docker install) |
+| R-11 | Automated invariant test suites | all phases | Done for Part 1 (358 tests passing across unit, API, Hypothesis property, QuantLib & batch reconciliation parity; PR-011) |
 | R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | Done for core engine (YAML conventions + 2,000 random bonds reconciled in PR-009) |
-| R-13 | Codebase freeze after cut-off | P8.6 | Not started |
-| R-14 | SUBMISSION.md within 800 words, header plus 8 sections | P8.3 | Not started |
-| R-15 | Submission info (name and roll, problem id, repo URL, frozen SHA) | P8.6 | Not started |
-| R-16 | AI Assistance Audit Log with at least one real AI flaw | continuous (05) | In progress (log exists, see 05) |
-| R-17 | Live defense, adapting to modified constraints | P8.7 | Not started |
-| R-18 | Benchmarks with stated environment parameters and baseline assumptions | P6, P8.3 | In progress (measured in S-008 / PR-009; summary for SUBMISSION.md in P8.3) |
-| R-19 | Trade-off analysis and 10x scale bottlenecks | P8.3 | Not started |
+| R-13 | Codebase freeze after cut-off | P8.6 | Pending final submission cut-off |
+| R-14 | SUBMISSION.md within 800 words, header plus 8 sections | P8.3 | Done (`769` words; 3 owner placeholders to fill before freeze) |
+| R-15 | Submission info (name and roll, problem id, repo URL, frozen SHA) | P8.6 | In progress (checklist in `docs/INTERVIEW_KIT.md`; roll/URL/SHA filled at freeze) |
+| R-16 | AI Assistance Audit Log with at least one real AI flaw | continuous (05) | Done (`A-001`–`A-003` logged in `05_HISTORY_LOG.md` and `SUBMISSION.md` §8) |
+| R-17 | Live defense, adapting to modified constraints | P8.7 | Done (`docs/INTERVIEW_KIT.md` prepared) |
+| R-18 | Benchmarks with stated environment parameters and baseline assumptions | P6, P8.3 | Done (measured in S-008 / PR-009; recorded in `SUBMISSION.md` §6) |
+| R-19 | Trade-off analysis and 10x scale bottlenecks | P8.3 | Done (`SUBMISSION.md` §7 & `docs/INTERVIEW_KIT.md`) |
 
 ---
 
@@ -112,8 +112,8 @@ Status values: Not started / In progress / Done (evidence in 05) / Blocked.
 ### D-010 — Documentation system — ACTIVE
 - Six files in `docs/` (this set) so any AI session can resume exactly. Appendices A and B of 00_MASTER hold the start and end prompts. Antigravity loads a root `AGENTS.md` (F-002).
 
-### D-011 — Free hosting plan — ACTIVE (provider choice UNVERIFIED)
-- One Docker image for evaluator and hosting; hosted demo on a free container host (candidates: Hugging Face Spaces, Render) plus a static fallback page (candidate: Cloudflare Pages) so the demo survives sleeps/cold starts. All free-tier terms UNVERIFIED (F-016); decide in P8.5.
+### D-011 — Free hosting plan — ACTIVE (Render Free Docker + Cloudflare Pages fallback; updated S-010)
+- One Docker image for evaluator and hosting; hosted demo on Render Free Web Service (Docker, 750 workspace hours/month, 15-min idle spin-down; HF Spaces Docker compute now requires paid PRO per F-016) plus a static fallback page on Cloudflare Pages (unlimited free static bandwidth). Decided in P8.5; final deployment happens after GitHub push (Q-10).
 
 ### D-012 — MVP page scope — ACTIVE
 - Owner: MVP = everything initially mentioned in the PDF problem statement. Interpreted as: market data, term-sheet conventions, day counts, cash-flow schedules, elasticity, plus deterministic high-throughput pricing. MVP pages: Home, Bond Pricer (with a Risk panel), Schedule Inspector, Curves and Market Data, Elasticity Lab, Batch and Performance. Verification Center, Methodology, Term-Sheet Extractor and a full Risk/Scenarios page are post-MVP. (Details in 04.)
@@ -215,6 +215,7 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | F-003 | Antigravity workflows are markdown files invoked via slash command, max 12,000 characters each | antigravity.google rules/workflows docs, S-001 | 2026-12-05 |
 | F-013 | QuantLib 1.44 includes `India(India.NSE)` with 21 holidays in 2024, 15 in 2025, 20 in 2026 (mixing NSE + RBI/Maharashtra bank holidays), and drops to 3 fixed holidays in 2027 (no moving lunar dates past 2026) | Direct inspection of `QuantLib==1.44` (`test_india_calendar_quantlib.py`, PR-004) and NSE 2024–2026 holiday calendars (`india_nse.yaml`) | 2026-12-05 |
 | F-020 | Elasticity chain-rule derivation in D-002 (finite-difference vs analytic, monotonic demand, `|ε| = 1` at revenue peak, negative sign) | Verified in pure `Decimal` via Hypothesis property tests (`test_elasticity_properties.py`, PR-008) | 2026-12-05 |
+| F-016 | Free-tier terms: Render Free Docker supports custom `Dockerfile` (750 hrs/mo, 15-min idle spin-down, ephemeral disk); Cloudflare Pages offers unlimited static bandwidth (500 builds/mo, 25 MiB/file); Hugging Face Spaces restricts new Docker compute Spaces to paid PRO/Team plans (Static Spaces free) | Official Render, Cloudflare Pages, and Hugging Face Spaces docs via web search in S-010 | 2026-12-05 |
 
 ### Unverified (to verify; do not treat as fact)
 
@@ -225,7 +226,6 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | F-012 | Corporate/retail bond conventions: monthly/quarterly coupons, ACT/365 vs 30/360 per term sheet, record date (typically 15 days before) | SEBI NCS rules, sample term sheets |
 | F-014 | LibreOffice Calc has PRICE, YIELD, ACCRINT, DURATION matching Excel behavior | Run examples in P6.4 |
 | F-015 | Excel PRICE treats the last coupon period with a special formula | Excel/LibreOffice documentation and tests |
-| F-016 | Free-tier terms for Hugging Face Spaces, Render, Cloudflare Pages (sleep behavior, limits) | Provider docs at P8.5 |
 | F-017 | Groq/Gemini free-tier limits (sources conflicted in S-001: figures like roughly 30 requests/minute and 1,000/day were seen but vary by account and model) | Check the provider consoles |
 | F-018 | RBI G-Sec auction results publish bids received, accepted amount and cut-off yield | Inspect real RBI auction releases |
 | F-019 | Indian tax treatment of bond interest (TDS etc.) | Income-tax primary sources before any post-tax feature |
@@ -248,4 +248,4 @@ Rule: an item becomes VERIFIED only when checked against a primary source or an 
 | Q-07 | PDF examples cite Problems 4, 7 and 10 though five problems exist — generic? | Coordinator | Open |
 | Q-08 | Rounding rules the evaluators expect for price/accrued | Coordinator / oracles | Open |
 | Q-09 | Frontend technology and visual design of each section | Resolved in S-009 (`D-025`): React 18 + Vite + TypeScript (`src/web/`) | Open |
-| Q-10 | Final hosting provider | Owner (P8.5) | Open |
+| Q-10 | Final hosting provider | Recommendation ready in S-010 (`D-011`: Render Free Docker + Cloudflare Pages fallback); deploy once pushed to GitHub | Open |

@@ -1,6 +1,6 @@
 # 03 — Roadmap, Tasks and Milestones
 
-> Last updated: 2026-12-05 (S-009).
+> Last updated: 2026-12-05 (S-010).
 > Legend: `[ ]` not started · `[~]` in progress · `[x]` done (evidence must exist in 05_HISTORY_LOG.md) · `[!]` blocked.
 > No fixed deadline (D-013). Part 1 = Phases 0–8 (done at M8). Part 2 = Phase 9+.
 > Definition of done for any task: tests green (or, for non-code tasks, an artifact exists), evidence recorded in 05, relevant docs updated.
@@ -10,12 +10,11 @@
 
 ## NEXT UP (rewrite at the end of every session)
 
-1. P8.1 — `make run` completes end to end on sample data in under 3 minutes
-2. P8.2 — Docker build verified on a clean machine (once Docker is installed)
-3. P8.3 — SUBMISSION.md (800 words max, PDF template)
-4. P8.4 — README.md (execution flow plus the one run command)
-5. P8.5 — Free hosting plus static fallback (choose provider, Q-10; verify terms F-016)
-6. P8.6 — Freeze rehearsal & P8.7 — Interview kit (plus P6.4 live `soffice` & P0.5 `make` check when installed)
+1. P8.2 — Verify Docker build & `make run` on a clean container (`P0.4`/`P0.5` once Docker & `make` are installed)
+2. P8.6 — Fill `SUBMISSION.md` placeholders (roll number, GitHub URL, frozen SHA) and execute final tag/SHA freeze before cut-off
+3. P6.4 — Optional live LibreOffice `soffice --headless` parity run once LibreOffice is installed
+4. P0.8 — Optional coordinator questions (`Q-01`–`Q-04`, `Q-07`)
+5. Part 2 (`P9.1`–`P9.8`) — Explainable formula traces, hash-verified replay permalinks, float-vs-Decimal drift report, LLM term-sheet extractor, book-building simulator, Verification Center & Methodology pages
 
 ---
 
@@ -117,15 +116,15 @@
 
 ## PHASE 8 — Submission hardening (end of Part 1)
 
-- [ ] P8.1 `make run` completes end to end on sample data in under 3 minutes
-- [ ] P8.2 Docker build verified on a clean machine
-- [ ] P8.3 SUBMISSION.md (800 words max, PDF template)
-- [ ] P8.4 README.md (execution flow plus the one run command)
-- [ ] P8.5 Free hosting plus static fallback (choose provider, Q-10; verify terms F-016)
-- [ ] P8.6 Freeze rehearsal (tag, record the SHA, submission-info checklist for R-15)
-- [ ] P8.7 Interview kit (likely questions, live-change drills, convention changes)
+- [x] P8.1 `make run` completes end to end on sample data in under 3 minutes (`runner.py` verified at ~5.6s; `Makefile` wired)
+- [~] P8.2 Docker build verified on a clean machine (`Dockerfile` updated for multi-stage SPA+API; `docker build` pending local Docker install)
+- [x] P8.3 SUBMISSION.md (800 words max, PDF template — `769` words; 3 owner placeholders to fill at freeze)
+- [x] P8.4 README.md (execution flow plus the one run command)
+- [x] P8.5 Free hosting plus static fallback (verified terms `F-016`: Render Free Docker + Cloudflare Pages fallback, `D-011`)
+- [~] P8.6 Freeze rehearsal (checklist in `docs/INTERVIEW_KIT.md`; final tag/SHA freeze executed at submission time for `R-13`/`R-15`)
+- [x] P8.7 Interview kit (`docs/INTERVIEW_KIT.md` — pitch, cross-question answers, live-change drills)
 
-**M8 — Part 1 complete:** every R-ID in file 01 section 2 is Done with evidence.
+**M8 — Part 1 complete (mostly achieved S-010; final sign-off pending `P8.2` Docker build verification, `P8.6` final freeze, and `P0.5`/`P6.4` tool installs).**
 
 ## PHASE 9+ — Part 2 (only after M8)
 

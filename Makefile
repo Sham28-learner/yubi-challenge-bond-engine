@@ -7,8 +7,9 @@ lint:
 	uv run --frozen ruff check .
 
 run:
-	uv run --frozen pytest
-	@echo "End-to-end CLI/API runner will be wired in later phases (P8.1)."
+	uv sync --locked
+	uv run --frozen pytest tests/unit tests/property tests/perf -q
+	uv run --frozen python -m bondengine.runner
 
 bench:
 	uv run --frozen python -m bondengine.batch.benchmark
