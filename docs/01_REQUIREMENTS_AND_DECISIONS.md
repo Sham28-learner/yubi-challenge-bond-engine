@@ -1,0 +1,211 @@
+# 01 — Requirements, Constraints, Decisions, Facts Register, Open Questions
+
+> Last updated: 2026-12-05 (S-003). Append new decisions; never delete old ones (mark them SUPERSEDED instead).
+
+---
+
+## 1. Source of truth: the challenge PDF
+
+File name given by owner: `VIT_X_Yubi_Assignment (1).pdf` ("Yubi Engineering Campus Challenge: Guidelines & Protocol"). The summary in this section 1 is VERIFIED against the PDF text provided in session S-001 (F-001). Sections 2 onward are planning material (requirement IDs, owner constraints, decisions), not PDF quotes.
+
+Key points:
+- Selection philosophy: "Architectural & Systems Mastery". Pick one of five problems, build with any stack (AI engineering assistants permitted), and defend the architecture live with Yubi's platform engineering team.
+- Chosen: **Problem 1 — High-Precision Bond Pricing Engine**: "Construct a deterministic, high-throughput bond pricing engine that handles market data, complex term-sheet conventions, day-count fractions, cash-flow schedules, price elasticity of demand."
+- Hard cut-off: Sunday, 5:00 PM IST. Submissions or git commits registered after it are disqualified without review. (The PDF does not say which Sunday.)
+- Submission: public (or reviewer-accessible) GitHub repository link to the assigned campus coordinator, with: (1) candidate full name and college roll number, (2) selected problem identifier and title, (3) public repo URL or access for designated reviewer handles, (4) frozen target git commit SHA (at or before the cut-off).
+- Repository structure must conform to:
+  `README.md` (architectural execution flow and run commands), `SUBMISSION.md` (problem definition, approach, technical write-up per template), `Dockerfile` (production container definition or pinned lockfile such as Cargo.lock / pyproject.toml), `src/` (modular, enterprise-grade codebase), `tests/` (unit, edge-case and invariant tests). The PDF shows the root as `yubi-challenge-/`.
+- Non-negotiable technical mandates:
+  1. One-command execution in README.md (e.g. `make run` or `docker run`) that builds and runs end-to-end on sample evaluation data within 3 minutes.
+  2. Strict dependency pinning — unpinned dependencies or environment setups that fail during automated container initialization = instant failure.
+  3. Empirical proof via invariant verification — automated tests demonstrating core invariants.
+  4. Dynamic and adversarial generalization — hardcoded logic, lookup tables or over-fitted solutions are disqualified; solutions run against out-of-sample data, stress workloads and (for market-making) live opposing agents.
+  5. Codebase freeze after the cut-off — evaluators check out the exact SHA submitted.
+- SUBMISSION.md: strict limit 800 words. Header (problem number and title, candidate name, institution and roll identifier, GitHub link, target commit hash 7–40 chars) then 8 sections: (1) Problem Definition, (2) Solution Approach with use-case (step-by-step from the user's point of view; decision trade-offs and rationale), (3) User Interface Design where applicable, (4) System Architecture and Technical Approach (mathematical/domain formulation; data structures, algorithms, runtime primitives and why they fit), (5) Invariants, Concurrency and Edge Conditions (guaranteed invariants; edge cases and adversarial scenarios in tests), (6) Empirical Benchmarks and Performance Metrics (quantitative results; all environment parameters and baseline data assumptions), (7) Trade-Off Analysis and Scalability Limits (explicit trade-offs; exact bottlenecks at 10x throughput/data scale and remediation architecture), (8) AI Assistance Audit Log, mandatory (all LLM engines/tools used; at least one instance where AI generated flawed logic, wrong assumptions or subtle bugs, with technical diagnosis and fix).
+- Evaluation: Correctness and System Invariants 35%; Software Engineering Rigor and Maintainability 25% (modularized, reproducible, documented, automated tests); Performance Optimization and Quantitative Depth 20% (statistically validated, resilient under dynamic workloads); Technical Defense and Architectural Mastery 20% (articulate details, defend trade-offs, adapt the system live to modified constraints).
+- Oddities noticed in the PDF: its examples mention Problem 4, Problem 7 and Problem 10 although only five problems exist; and the repo root name `yubi-challenge-` looks incomplete. Treat the examples as generic and ask the coordinator if it matters (Q-04, Q-07).
+
+---
+
+## 2. Requirement checklist (R-IDs)
+
+Status values: Not started / In progress / Done (evidence in 05) / Blocked.
+
+| ID | Requirement (from PDF) | Planned in | Status |
+|---|---|---|---|
+| R-01 | Deterministic engine (same input gives identical output) | P2–P4, P9.2 | Not started |
+| R-02 | High throughput | P6 | Not started |
+| R-03 | Handles market data | P4 | Not started |
+| R-04 | Complex term-sheet conventions | P2 | Not started |
+| R-05 | Day-count fractions | P1 | Done (P1.1, P1.5; PR-004) |
+| R-06 | Cash-flow schedules | P2 | Not started |
+| R-07 | Price elasticity of demand | P5 | Not started |
+| R-08 | Required repo structure | P0, P8 | In progress (skeleton + README.md + Dockerfile created in S-002) |
+| R-09 | One-command run in under 3 minutes on sample data | P8.1 | Not started |
+| R-10 | Strict dependency pinning, clean container build | P0, P8.2 | In progress (`uv.lock` verified on Windows; `Dockerfile` build pending local Docker install) |
+| R-11 | Automated invariant test suites | all phases | In progress (60 tests passing across unit, Hypothesis property, and QuantLib parity; PR-004) |
+| R-12 | No hardcoding / generalizes to unseen data and stress | all phases, P6 | In progress (data-driven calendar YAML + dispatch tables in Phase 1) |
+| R-13 | Codebase freeze after cut-off | P8.6 | Not started |
+| R-14 | SUBMISSION.md within 800 words, header plus 8 sections | P8.3 | Not started |
+| R-15 | Submission info (name and roll, problem id, repo URL, frozen SHA) | P8.6 | Not started |
+| R-16 | AI Assistance Audit Log with at least one real AI flaw | continuous (05) | In progress (log exists, see 05) |
+| R-17 | Live defense, adapting to modified constraints | P8.7 | Not started |
+| R-18 | Benchmarks with stated environment parameters and baseline assumptions | P6, P8.3 | Not started |
+| R-19 | Trade-off analysis and 10x scale bottlenecks | P8.3 | Not started |
+
+---
+
+## 3. Owner constraints (stated by the owner)
+
+- Website first; software/application only as fallback.
+- Free resources, services and datasets only. Hostable online for free. Free hosting for any API calls (hosting must not be a hiccup).
+- India-specific data and conventions welcome.
+- Fully vibe-coded; owner is an absolute beginner at writing code; has built several full-stack and AI projects (Groq and Gemini for inference only).
+- Owner must be able to justify and explain everything in the interview and cross-questioning.
+- Wants unique ideas and features, not blind following. Two-part approach: first tick all compulsory requirements, then improve.
+- No fixed deadline in the plan; phase-wise implementation instead.
+- LLM term-sheet extractor wanted, but only after Part 1 is done.
+- Frontend look and framework decided later; owner will describe how each section should look.
+- Tool: Antigravity. Location: D drive, Projects folder.
+- MVP website scope = everything the PDF problem statement names (see D-012).
+
+---
+
+## 4. Decision log (D-IDs)
+
+### D-001 — Chose Problem 1 (Bond Pricing Engine) — ACTIVE
+- Why: most deterministic and testable (35% weight is correctness/invariants); finance concepts are explainable; needs no scarce data; parity against independent oracles is possible.
+- Alternatives considered: P2 (illiquid valuation: no free Indian trade-level data, synthetic training is circular), P3 (market-making: tournament interface unknown, high variance), P4 (voice-agent safety: Claude recommended it initially for uniqueness; owner chose P1 instead), P5 (portfolio management: largest scope).
+- Known weakness: Problem 1 is probably the most crowded choice. Mitigation: tick Part 1 cleanly, then differentiate in Part 2.
+
+### D-002 — Elasticity = demand curve in yield space on top of exact price-yield sensitivity — ACTIVE (owner confirmed)
+- Layer 1 (exact): dP/dy from the engine, equal to minus modified duration times price.
+- Layer 2 (model): demand D(y) from an empirical bid book (uploaded CSV) or one parametric model; elasticity of demand with respect to price: ε = (D′(y)/D) ÷ (P′(y)/P) = (D′(y)/D) ÷ (−ModDur). Expected sign negative (law of demand).
+- Revenue peak at |ε| = 1 only when the issue size is not the binding constraint; when size is binding, ε measures headroom before the book stops filling.
+- Why not only duration: it is just duration (already computed) and sidesteps "demand". Why not retail demand vs price: no free real data; would be invented numbers.
+- API returns both layers, so either reading of the vague PDF term is covered. State the interpretation at the top of SUBMISSION.md.
+- Risks: evaluator may mean something else (Q-02); demand is model-driven so not exactly parity-testable — test with property tests (monotonic demand, finite-difference equals analytic derivative, |ε|=1 at revenue peak); no free real bid-book data — accept uploaded CSV, label parametric data "simulation"; keep scope to two demand models; simulations must be seeded.
+- Open sub-question: use dirty (full) price or clean price in ε (Q-06). Default proposal: dirty price.
+
+### D-003 — Python 3.12 with Decimal and Fraction in the reference path — ACTIVE
+- Why: fastest for vibe-coding; Decimal avoids binary float drift; exact `Fraction` day-count fractions remove a class of rounding error. Dependencies pinned with a lockfile (tool proposed: uv; confirm it works on Windows and in Docker in P0.3).
+
+### D-004 — Dual path: exact reference + vectorized NumPy fast path — ACTIVE
+- Reference path = ground truth. Fast path = throughput. Tests assert agreement within a stated tolerance; benchmark numbers are measured, not promised.
+
+### D-005 — Data-driven convention templates — ACTIVE
+- Instrument conventions (day count, frequency, business-day rule, calendar, settlement lag, etc.) live in YAML templates, not in code branches. Avoids the "hardcoded logic" disqualification and allows live changes during the defense. Indian templates stay tagged UNVERIFIED until checked against primary sources (F-010..F-012).
+
+### D-006 — Minimal top-level repo layout — ACTIVE (supersedes the layout shown in the S-001 planning chat)
+- The chat tree had `DECISIONS.md`, `AI_LOG.md`, `data/` and `web/` at top level. The PDF says the structure "must conform" to its five entries, and how strict the check is is unknown. So top level is kept to: `README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, `tests/`, plus `docs/` (owner-requested), `Makefile`, `pyproject.toml`, lockfile, `.gitignore`, and a tiny `AGENTS.md`. Frontend goes in `src/web/`, sample data in `src/bondengine/data/` and `tests/data/`. Decisions and AI log live in docs/. Re-evaluate when Q-04 is answered.
+- This is logged as AI-mistake entry A-001 in 05 (planning-stage assumption caught during doc cross-check).
+
+### D-007 — LLM term-sheet extractor only after Part 1; the LLM never prices — ACTIVE
+- Extractor (P9.4): paste text or PDF, get JSON, human confirms, deterministic engine prices. Uses Groq with Gemini failover and a cached offline fixture so `make run` never needs API keys (limits UNVERIFIED, F-017).
+
+### D-008 — Website-first, API-first — ACTIVE
+- Engine and API are built before any frontend. Frontend framework and visual design are decided in P7.2 with the owner (not before).
+
+### D-009 — Independent oracles for correctness — ACTIVE
+- QuantLib Python bindings (test-only dependency, availability UNVERIFIED F-022), LibreOffice Calc functions PRICE/YIELD/ACCRINT/DURATION (behavior UNVERIFIED F-014), and hand-computed textbook cases. Differences get investigated and documented, not silently tolerated.
+
+### D-010 — Documentation system — ACTIVE
+- Six files in `docs/` (this set) so any AI session can resume exactly. Appendices A and B of 00_MASTER hold the start and end prompts. Antigravity loads a root `AGENTS.md` (F-002).
+
+### D-011 — Free hosting plan — ACTIVE (provider choice UNVERIFIED)
+- One Docker image for evaluator and hosting; hosted demo on a free container host (candidates: Hugging Face Spaces, Render) plus a static fallback page (candidate: Cloudflare Pages) so the demo survives sleeps/cold starts. All free-tier terms UNVERIFIED (F-016); decide in P8.5.
+
+### D-012 — MVP page scope — ACTIVE
+- Owner: MVP = everything initially mentioned in the PDF problem statement. Interpreted as: market data, term-sheet conventions, day counts, cash-flow schedules, elasticity, plus deterministic high-throughput pricing. MVP pages: Home, Bond Pricer (with a Risk panel), Schedule Inspector, Curves and Market Data, Elasticity Lab, Batch and Performance. Verification Center, Methodology, Term-Sheet Extractor and a full Risk/Scenarios page are post-MVP. (Details in 04.)
+
+### D-013 — Phase-wise plan, no deadline — ACTIVE
+- Phases 0–8 = Part 1 (milestones M0–M8); Phase 9+ = Part 2.
+
+### D-014 — `uv` + Python 3.12 + `hatchling` `src/` layout + `[dependency-groups] dev` — ACTIVE (S-002)
+- Why: system Python on the owner's machine is 3.15 alpha (no prebuilt wheels for C++ extensions like QuantLib). `uv` (`0.13.13`) manages an isolated Python `3.12.16` `.venv` and generates a cross-platform `uv.lock` (`win_amd64` + `manylinux`). Using PEP 735 `[dependency-groups] dev` keeps test/oracle tools (`pytest`, `hypothesis`, `QuantLib`, `ruff`, `httpx`) cleanly separated from runtime dependencies.
+- Alternative rejected: installing into global system Python 3.15 or using unpinned `requirements.txt` (fails `R-10` strict pinning).
+- Note: a minimal Phase 0 `README.md` was created upfront because `hatchling` validates `readme = "README.md"` during package builds.
+
+### D-015 — `30/360 US` follows SIA / QuantLib `Thirty360.USA` (with Feb EOM rule) — ACTIVE (S-003)
+- Why: "30/360 US" in market libraries differs on whether February end-of-month is adjusted to 30 (`Thirty360.USA`) or not (`Thirty360.BondBasis` / ISDA 2006 §4.16(f)). Adopting SIA `Thirty360.USA` matches QuantLib's `"30/360 (US)"` and US Treasury/Muni Feb-end behavior, while `30E/360` and `30E/360 ISDA` follow ISDA 2006 §4.16(g)/(h).
+- Alternative rejected: ISDA `BondBasis` without Feb EOM (diverges from `Thirty360.USA` on Feb 28/29 dates).
+
+### D-016 — Pure `WarningItem` return values & shared `BondEngineError` — ACTIVE (S-003)
+- Why: returning `(adjusted_date, list[WarningItem])` from `adjust_date` and `(bool, WarningItem | None)` from `is_business_day` keeps calendar checks immutable, side-effect-free, and deterministic, while allowing API responses (`02` §7) to collect and surface `W_CALENDAR_YEAR_MISSING` cleanly.
+- Alternative rejected: Python `warnings.warn()` or global mutable logs (harder to serialize cleanly in JSON API responses and breaks pure determinism).
+
+---
+
+## 5. Day-count and convention scope (to implement; sources to cite in code)
+
+Seven day-count conventions in scope: 30/360 US, 30E/360, 30E/360 ISDA, ACT/360, ACT/365F, ACT/ACT ISDA, ACT/ACT ICMA. Naming varies between sources; each implementation must cite its reference and be tested against hand-checked examples and oracles. Business-day rules: Following, Modified Following, Preceding.
+
+---
+
+## 6. Free data sources (candidates — availability and licences UNVERIFIED, F-021)
+
+RBI (G-Sec auction results), FBIL (benchmarks, valuation data), NSE and BSE debt-market pages, NSE/RBI holiday lists. Most have no clean API; plan is small dated snapshot files committed to the repo and read through the market-data layer (never hardcoded into logic). Synthetic bid books are labeled "simulation".
+
+---
+
+## 7. Hurdles and plans (summary)
+
+| Hurdle | Plan |
+|---|---|
+| Unknown evaluation data format | Ask coordinator (Q-03); build a flexible loader with a mapping config |
+| Hidden term-sheet conventions | Support many conventions via data-driven templates; property and parity tests |
+| Excel/QuantLib parity subtleties (final coupon period, rounding) | Use multiple oracles; document each discrepancy (F-015) |
+| No free real bid-book data | Upload adapter, parametric model labeled "simulation", RBI auction points as anchor only (F-018) |
+| Free hosting sleep / cold start | Static fallback page; keep-alive ping (UNVERIFIED) |
+| Beginner cannot debug | Tests first, small modules, AI explains each module, DECISIONS in this file |
+| Indian conventions might be wrong | Tag UNVERIFIED; verify against primary sources before encoding as VERIFIED |
+
+---
+
+## 8. FACTS REGISTER
+
+Rule: an item becomes VERIFIED only when checked against a primary source or an executed test, and the source/evidence is written in the "Evidence" column.
+
+### Verified
+
+| ID | Fact | Evidence | Date |
+|---|---|---|---|
+| F-001 | The challenge requirements summarized in section 1 | Owner-provided PDF text, session S-001 | 2026-12-05 |
+| F-002 | Antigravity loads `AGENTS.md` / `GEMINI.md` and `.agents/rules/*.md` from the workspace; supports `@file` mentions; rules have size limits (numbers not captured); sources disagree on whether sub-folders are scanned, so keep `AGENTS.md` at the workspace root | antigravity.google rules docs, retrieved via web search in S-001 | 2026-12-05 |
+| F-003 | Antigravity workflows are markdown files invoked via slash command, max 12,000 characters each | antigravity.google rules/workflows docs, S-001 | 2026-12-05 |
+| F-013 | QuantLib 1.44 includes `India(India.NSE)` with 21 holidays in 2024, 15 in 2025, 20 in 2026 (mixing NSE + RBI/Maharashtra bank holidays), and drops to 3 fixed holidays in 2027 (no moving lunar dates past 2026) | Direct inspection of `QuantLib==1.44` (`test_india_calendar_quantlib.py`, PR-004) and NSE 2024–2026 holiday calendars (`india_nse.yaml`) | 2026-12-05 |
+
+### Unverified (to verify; do not treat as fact)
+
+| ID | Claim | How to verify |
+|---|---|---|
+| F-010 | Indian G-Sec conventions (day count, coupon frequency, settlement lag) | FBIL/RBI/FIMMDA primary documents |
+| F-011 | T-bill conventions (believed ACT/365) | RBI/FBIL docs |
+| F-012 | Corporate/retail bond conventions: monthly/quarterly coupons, ACT/365 vs 30/360 per term sheet, record date (typically 15 days before) | SEBI NCS rules, sample term sheets |
+| F-014 | LibreOffice Calc has PRICE, YIELD, ACCRINT, DURATION matching Excel behavior | Run examples in P6.4 |
+| F-015 | Excel PRICE treats the last coupon period with a special formula | Excel/LibreOffice documentation and tests |
+| F-016 | Free-tier terms for Hugging Face Spaces, Render, Cloudflare Pages (sleep behavior, limits) | Provider docs at P8.5 |
+| F-017 | Groq/Gemini free-tier limits (sources conflicted in S-001: figures like roughly 30 requests/minute and 1,000/day were seen but vary by account and model) | Check the provider consoles |
+| F-018 | RBI G-Sec auction results publish bids received, accepted amount and cut-off yield | Inspect real RBI auction releases |
+| F-019 | Indian tax treatment of bond interest (TDS etc.) | Income-tax primary sources before any post-tax feature |
+| F-020 | Elasticity derivation in D-002 (chain rule, revenue peak at |ε|=1, negative sign) | Property tests in P5.6 |
+| F-021 | Availability and licensing of FBIL/RBI/NSE/BSE data for reuse | Site terms |
+| F-022 | QuantLib pip wheel available for the chosen Python version on Windows and Linux Docker | Windows Python 3.12 wheel (`quantlib==1.44`) installed and imported in S-002; `manylinux_2_24_x86_64` wheel present in `uv.lock`; Linux Docker execution pending local Docker install |
+| F-023 | `uv` lockfile workflow works on Windows and inside the Docker image | `uv 0.13.13` lock/sync verified on Windows in S-002; Docker build pending local Docker install |
+
+---
+
+## 9. Open questions (Q-IDs)
+
+| ID | Question | Who | Status |
+|---|---|---|---|
+| Q-01 | Which Sunday is the cut-off? (PDF says only "Sunday, 5:00 PM IST") | Owner / coordinator | Open |
+| Q-02 | What exactly does "price elasticity of demand" mean to the evaluators? | Coordinator | Open |
+| Q-03 | Format of the "sample evaluation data" | Coordinator | Open |
+| Q-04 | Is the repo structure check strict about extra top-level files/folders (docs/, Makefile, AGENTS.md) and about the root folder name `yubi-challenge-`? | Coordinator | Open |
+| Q-05 | Confirm the project folder name under `D:\Projects` (placeholder: `yubi-challenge-bond-engine`) | Owner | Resolved in S-002: `D:\Projects\Yubi` |
+| Q-06 | Dirty or clean price in the elasticity formula (proposal: dirty) | Owner decides in P5 | Open |
+| Q-07 | PDF examples cite Problems 4, 7 and 10 though five problems exist — generic? | Coordinator | Open |
+| Q-08 | Rounding rules the evaluators expect for price/accrued | Coordinator / oracles | Open |
+| Q-09 | Frontend technology and visual design of each section | Owner (P7.2) | Open |
+| Q-10 | Final hosting provider | Owner (P8.5) | Open |

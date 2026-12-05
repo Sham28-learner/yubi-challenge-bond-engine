@@ -1,0 +1,149 @@
+# 03 — Roadmap, Tasks and Milestones
+
+> Last updated: 2026-12-05 (S-003).
+> Legend: `[ ]` not started · `[~]` in progress · `[x]` done (evidence must exist in 05_HISTORY_LOG.md) · `[!]` blocked.
+> No fixed deadline (D-013). Part 1 = Phases 0–8 (done at M8). Part 2 = Phase 9+.
+> Definition of done for any task: tests green (or, for non-code tasks, an artifact exists), evidence recorded in 05, relevant docs updated.
+> Close-out ritual after every phase: update 05, add genuine AI mistakes to the AI log, add design "why" notes to 01, commit only when tests are green.
+
+---
+
+## NEXT UP (rewrite at the end of every session)
+
+1. P2.1 — Term-sheet schema
+2. P2.2 — Validation with typed error codes (final error-code list defined here)
+3. P2.3 — Convention templates in YAML (Indian templates tagged `verified: false` until F-010..F-012 are checked)
+4. P2.4 — Schedule generator (frequencies, EOM, stubs)
+5. P2.5 — Record and ex dates
+6. Finish M0 verification (`P0.4` Docker build, `P0.5` `make test`) once Docker and `make` are installed on Windows; `P0.8` coordinator questions when ready
+
+---
+
+## PHASE 0 — Setup
+
+- [x] P0.1 Create repo folder (`D:\Projects\Yubi`, Q-05 resolved) and `git init` + skeleton
+- [x] P0.2 Create `docs/` with the six files (verified on disk via PR-002 in S-002)
+- [~] P0.3 Python 3.12 plus pinned lockfile (`uv 0.13.13`, Python `3.12.16`, `uv.lock`, `QuantLib 1.44` & `NumPy 2.5.5` verified on Windows; Docker run pending Docker install)
+- [~] P0.4 Dockerfile (written and pinned to `python:3.12-slim-bookworm` + `uv:0.13.13`; `docker build` pending Docker install)
+- [~] P0.5 Makefile (`test`, `lint`, `run`, `bench` written; `make` execution pending `make` install on Windows)
+- [x] P0.6 GitHub Actions workflow running the tests (`.github/workflows/ci.yml` created)
+- [x] P0.7 First empty test run passes (`tests/unit/test_smoke.py` — 2 passed)
+- [ ] P0.8 Send coordinator questions: Q-02 (elasticity meaning), Q-03 (sample data format), Q-04 (repo structure strictness), Q-07 (problem numbers in PDF examples)
+
+**M0 — Foundation:** a clean clone runs `make test` green inside Docker.
+
+## PHASE 1 — Day counts and calendars
+
+- [x] P1.1 Seven day-count functions returning exact `Fraction` (30/360 US, 30E/360, 30E/360 ISDA, ACT/360, ACT/365F, ACT/ACT ISDA, ACT/ACT ICMA) with hand-checked tests
+- [x] P1.2 Business-day adjusters (Following, Modified Following, Preceding)
+- [x] P1.3 Calendar loader from data files, with warning on missing years
+- [x] P1.4 India holiday data file with source and year (check QuantLib India calendar coverage, F-013)
+- [x] P1.5 Leap-year and month-end edge-case tests
+
+**M1 — Day counts and calendars (ACHIEVED S-003):** all convention and calendar tests green (60 passed, PR-004).
+
+## PHASE 2 — Term sheet and schedules
+
+- [ ] P2.1 Term-sheet schema
+- [ ] P2.2 Validation with typed error codes (final error-code list defined here)
+- [ ] P2.3 Convention templates in YAML (Indian templates tagged `verified: false` until F-010..F-012 are checked)
+- [ ] P2.4 Schedule generator (frequencies, EOM, stubs)
+- [ ] P2.5 Record and ex dates
+- [ ] P2.6 Put/call schedules
+- [ ] P2.7 Amortizing and step-coupon support
+- [ ] P2.8 Schedule property tests
+
+**M2:** schedules match hand-checked examples; no cash flow lands on a holiday.
+
+## PHASE 3 — Pricing core
+
+- [ ] P3.1 PV discounting by period compounding
+- [ ] P3.2 Dirty, clean and accrued interest
+- [ ] P3.3 Yield solver (Newton with Brent fallback)
+- [ ] P3.4 Zero-coupon and floating variants
+- [ ] P3.5 Yield to call, put and worst
+- [ ] P3.6 Rounding-policy object
+- [ ] P3.7 Round-trip and monotonicity property tests
+
+**M3:** yield(price(y)) == y within tolerance on random bonds; a par bond prices at 100 on a coupon date.
+
+## PHASE 4 — Risk, curves, market data
+
+- [ ] P4.1 Macaulay and modified duration, convexity, DV01
+- [ ] P4.2 Scenario shocks (parallel shifts)
+- [ ] P4.3 Zero-curve bootstrap or Nelson–Siegel (decide method here)
+- [ ] P4.4 Z-spread
+- [ ] P4.5 Market-data loader (as-of date, interpolation, stale and outlier checks)
+- [ ] P4.6 Content-hashed snapshots
+
+**M4:** analytic duration matches a finite-difference check; the same snapshot gives byte-identical output.
+
+## PHASE 5 — Elasticity (D-002)
+
+- [ ] P5.1 Layer 1: dP/dy from the engine
+- [ ] P5.2 Empirical bid-book demand curve (CSV upload)
+- [ ] P5.3 One parametric demand model (seeded, labeled "simulation")
+- [ ] P5.4 Elasticity via the chain rule (decide dirty vs clean price, Q-06)
+- [ ] P5.5 Clearing-yield solver
+- [ ] P5.6 Property tests (finite-difference vs analytic, monotonic demand, |ε|=1 at revenue peak, negative sign)
+
+**M5:** all P5.6 properties hold.
+
+## PHASE 6 — Throughput and parity
+
+- [ ] P6.1 NumPy batch pricer
+- [ ] P6.2 Benchmark script (bonds/second, p50/p95/p99, environment recorded)
+- [ ] P6.3 QuantLib parity harness
+- [ ] P6.4 LibreOffice function parity (PRICE/YIELD/ACCRINT/DURATION)
+- [ ] P6.5 Fast-vs-reference reconciliation
+
+**M6:** fast and reference paths agree on thousands of random bonds; benchmark results recorded.
+
+## PHASE 7 — API and website MVP
+
+- [ ] P7.1 FastAPI endpoints (see 02 section 7)
+- [ ] P7.2 Frontend decision with the owner (framework and visual design; Q-09)
+- [ ] P7.3 MVP pages (details in 04):
+  - [ ] P7.3a Home
+  - [ ] P7.3b Bond Pricer (with Risk panel)
+  - [ ] P7.3c Schedule Inspector
+  - [ ] P7.3d Curves and Market Data
+  - [ ] P7.3e Elasticity Lab
+  - [ ] P7.3f Batch and Performance
+- [ ] P7.4 Error and warning display
+- [ ] P7.5 Permalinks for a bond setup ("current bond" shared between pages)
+
+**M7:** a non-technical user can price a bond in the browser and move through all MVP pages.
+
+## PHASE 8 — Submission hardening (end of Part 1)
+
+- [ ] P8.1 `make run` completes end to end on sample data in under 3 minutes
+- [ ] P8.2 Docker build verified on a clean machine
+- [ ] P8.3 SUBMISSION.md (800 words max, PDF template)
+- [ ] P8.4 README.md (execution flow plus the one run command)
+- [ ] P8.5 Free hosting plus static fallback (choose provider, Q-10; verify terms F-016)
+- [ ] P8.6 Freeze rehearsal (tag, record the SHA, submission-info checklist for R-15)
+- [ ] P8.7 Interview kit (likely questions, live-change drills, convention changes)
+
+**M8 — Part 1 complete:** every R-ID in file 01 section 2 is Done with evidence.
+
+## PHASE 9+ — Part 2 (only after M8)
+
+- [ ] P9.1 Explainable pricing (formula traces)
+- [ ] P9.2 Hash-verified runs and replay permalinks
+- [ ] P9.3 Convention fuzzer and float-vs-Decimal drift report
+- [ ] P9.4 LLM term-sheet extractor (Groq with Gemini failover, cached, offline fixture)
+- [ ] P9.5 Book-building simulator
+- [ ] P9.6 Scenario heatmaps and portfolio DV01 (full Risk and Scenarios page)
+- [ ] P9.7 Verification Center page
+- [ ] P9.8 Methodology page
+
+**M9.x:** one milestone per P9.x feature, each with tests and a line in SUBMISSION.md.
+
+---
+
+## Parallel / ongoing items
+
+- Keep the AI Assistance Audit Log (05) honest and current (R-16).
+- Verify items in the facts register (01 section 8) when their phase arrives.
+- Note: the planning chat's phase table had P0.1–P0.7; P0.8 (coordinator questions) was added in S-001 when the docs were written, and P9.8 (Methodology page) was added at the same time.
