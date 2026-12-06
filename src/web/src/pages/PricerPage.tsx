@@ -5,6 +5,7 @@ import {
   ConventionChip,
   HashChip,
   SvgLineChart,
+  TemplateAndUploadBar,
 } from "../components/SharedWidgets";
 import {
   EnvelopeMeta,
@@ -121,21 +122,23 @@ export function PricerPage({
     });
   };
 
-  const runCalculate = async () => {
+  const runCalculate = async (overrideState?: SharedBondState) => {
+    const active = overrideState ?? bondState;
+    const activeTs = active.termSheet;
     setLoading(true);
     setError(null);
-    const payloadTs = cleanTermSheetPayload(ts);
+    const payloadTs = cleanTermSheetPayload(activeTs);
     try {
       const sched = await apiPost<SchedulePreviewResponse>("/schedule", { term_sheet: payloadTs });
       setSchedOut(sched);
 
-      let activeYield = bondState.yieldRate;
+      let activeYield = active.yieldRate;
       if (mode === "y2p") {
         const px = await apiPost<PriceApiResponse>("/price", {
           term_sheet: payloadTs,
-          yield_rate: bondState.yieldRate,
-          settlement_date: bondState.settlementDate,
-          price_places: bondState.pricePlaces,
+          yield_rate: active.yieldRate,
+          settlement_date: active.settlementDate,
+          price_places: active.pricePlaces,
           include_curve_series: true,
         });
         setPriceOut(px);
@@ -143,8 +146,8 @@ export function PricerPage({
       } else {
         const yRes = await apiPost<YieldApiResponse>("/yield", {
           term_sheet: payloadTs,
-          price: bondState.marketPrice,
-          settlement_date: bondState.settlementDate,
+          price: active.marketPrice,
+          settlement_date: active.settlementDate,
           price_type: priceType,
         });
         setYieldOut(yRes);
@@ -152,8 +155,8 @@ export function PricerPage({
         const px = await apiPost<PriceApiResponse>("/price", {
           term_sheet: payloadTs,
           yield_rate: activeYield,
-          settlement_date: bondState.settlementDate,
-          price_places: bondState.pricePlaces,
+          settlement_date: active.settlementDate,
+          price_places: active.pricePlaces,
           include_curve_series: true,
         });
         setPriceOut(px);
@@ -162,7 +165,7 @@ export function PricerPage({
       const rk = await apiPost<RiskApiResponse>("/risk", {
         term_sheet: payloadTs,
         yield_rate: activeYield,
-        settlement_date: bondState.settlementDate,
+        settlement_date: active.settlementDate,
       });
       setRiskOut(rk);
     } catch (err) {
@@ -193,6 +196,13 @@ export function PricerPage({
             <HashChip meta={activeMeta} onCopyPermalink={onCopyPermalink} />
           </div>
         </div>
+
+        <TemplateAndUploadBar
+          bondState={bondState}
+          setBondState={setBondState}
+          versionInfo={versionInfo}
+          onApplied={(next) => runCalculate(next)}
+        />
 
         <AlertsPanel error={error} warnings={allWarnings} />
 
@@ -431,7 +441,7 @@ export function PricerPage({
             </label>
           </div>
 
-          <button type="button" className="btn-primary" onClick={runCalculate} disabled={loading}>
+          <button type="button" className="btn-primary" onClick={() => runCalculate()} disabled={loading}>
             {loading ? "Calculating..." : "Calculate Price & Risk"}
           </button>
         </div>

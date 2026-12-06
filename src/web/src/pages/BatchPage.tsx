@@ -55,6 +55,17 @@ export function BatchPage({ onCopyPermalink }: { onCopyPermalink: () => string }
     }
   };
 
+  const handleBatchFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCsvText(String(reader.result ?? ""));
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
   const downloadCsv = () => {
     if (!out) return;
     const header = "index,yield_rate,dirty_price,clean_price,accrued_interest,modified_duration,convexity,dv01";
@@ -89,6 +100,15 @@ export function BatchPage({ onCopyPermalink }: { onCopyPermalink: () => string }
           <button type="button" className="btn-primary" onClick={runBatch}>
             Run Vectorized Batch
           </button>
+          <label className="file-upload-label">
+            Upload Portfolio (.csv)
+            <input
+              type="file"
+              accept=".csv"
+              className="file-upload-input"
+              onChange={handleBatchFileUpload}
+            />
+          </label>
           <label className="row-gap small-text">
             <input
               type="checkbox"

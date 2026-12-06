@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { EngineApiError } from "../api";
-import { EnvelopeMeta, WarningItem } from "../types";
+import { applyTemplateToBondState, parseUploadedBondFile } from "../bondState";
+import { EnvelopeMeta, SharedBondState, VersionInfo, WarningItem } from "../types";
 
 export function ConventionChip({
   templateName,
@@ -17,6 +18,83 @@ export function ConventionChip({
       Template: <strong>{templateName}</strong> ·{" "}
       {verified ? "VERIFIED" : "UNVERIFIED (placeholder)"}
     </span>
+  );
+}
+
+export function TemplateAndUploadBar({
+  bondState,
+  setBondState,
+  versionInfo,
+  onApplied,
+}: {
+  bondState: SharedBondState;
+  setBondState: (next: SharedBondState) => void;
+  versionInfo: VersionInfo | null;
+  onApplied?: (nextState: SharedBondState) => void;
+}) {
+  const [uploadMsg, setUploadMsg] = useState<string | null>(null);
+  const activeTpl = bondState.termSheet.template ?? "";
+
+  const handleSelectTemplate = (tplName: string) => {
+    setUploadMsg(null);
+    const tpl = versionInfo?.templates.find((t) => t.name === tplName) ?? null;
+    const next = applyTemplateToBondState(bondState, tpl);
+    setBondState(next);
+    onApplied?.(next);
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const next = parseUploadedBondFile(file.name, String(reader.result ?? ""), bondState);
+        setBondState(next);
+        setUploadMsg(`Loaded ${file.name}`);
+        onApplied?.(next);
+      } catch (err) {
+        setUploadMsg(`Upload error: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  return (
+    <div className="template-bar">
+      <span className="small-text" style={{ fontWeight: 800 }}>
+        TEMPLATE:
+      </span>
+      {(versionInfo?.templates ?? []).map((t) => (
+        <button
+          key={t.name}
+          type="button"
+          className={`tpl-pill ${activeTpl === t.name ? "active" : ""}`}
+          onClick={() => handleSelectTemplate(t.name)}
+        >
+          {t.name}
+        </button>
+      ))}
+      <button
+        type="button"
+        className={`tpl-pill ${activeTpl === "" ? "active" : ""}`}
+        onClick={() => handleSelectTemplate("")}
+      >
+        Custom
+      </button>
+
+      <label className="file-upload-label" style={{ marginLeft: "auto" }}>
+        Upload Term Sheet (.json / .yaml / .csv)
+        <input
+          type="file"
+          accept=".json,.yaml,.yml,.csv"
+          className="file-upload-input"
+          onChange={handleFileUpload}
+        />
+      </label>
+      {uploadMsg && <span className="mono small-text">{uploadMsg}</span>}
+    </div>
   );
 }
 
@@ -88,7 +166,7 @@ export function SvgLineChart({
   yLabel,
   points,
   marker,
-  stroke = "#1d4ed8",
+  stroke = "#000000",
 }: {
   title: string;
   xLabel: string;
@@ -133,35 +211,36 @@ export function SvgLineChart({
     <div className="chart-box">
       <div className="chart-title">{title}</div>
       <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label={title}>
-        <line x1={padL} y1={padT} x2={padL} y2={height - padB} stroke="#cbd5e1" />
-        <line x1={padL} y1={height - padB} x2={width - padR} y2={height - padB} stroke="#cbd5e1" />
-        <path d={dPath} fill="none" stroke={stroke} strokeWidth={2.2} />
+        <line x1={padL} y1={padT} x2={padL} y2={height - padB} stroke="#000000" strokeWidth={1.8} />
+        <line x1={padL} y1={height - padB} x2={width - padR} y2={height - padB} stroke="#000000" strokeWidth={1.8} />
+        <path d={dPath} fill="none" stroke={stroke} strokeWidth={2.8} />
         {marker && (
           <g>
-            <circle cx={sx(marker.x)} cy={sy(marker.y)} r={4.5} fill="#dc2626" />
+            <circle cx={sx(marker.x)} cy={sy(marker.y)} r={5} fill="#fde047" stroke="#000000" strokeWidth={2} />
             <text
-              x={Math.min(sx(marker.x) + 6, width - 95)}
-              y={Math.max(sy(marker.y) - 6, 14)}
-              fontSize="10"
-              fill="#b91c1c"
+              x={Math.min(sx(marker.x) + 8, width - 95)}
+              y={Math.max(sy(marker.y) - 8, 14)}
+              fontSize="10.5"
+              fontWeight="bold"
+              fill="#000000"
             >
               {marker.label}
             </text>
           </g>
         )}
-        <text x={padL - 4} y={padT + 8} textAnchor="end" fontSize="10" fill="#475569">
+        <text x={padL - 4} y={padT + 8} textAnchor="end" fontSize="10" fontWeight="bold" fill="#000000">
           {maxY.toPrecision(4)}
         </text>
-        <text x={padL - 4} y={height - padB} textAnchor="end" fontSize="10" fill="#475569">
+        <text x={padL - 4} y={height - padB} textAnchor="end" fontSize="10" fontWeight="bold" fill="#000000">
           {minY.toPrecision(4)}
         </text>
-        <text x={padL} y={height - 14} textAnchor="start" fontSize="10" fill="#475569">
+        <text x={padL} y={height - 14} textAnchor="start" fontSize="10" fontWeight="bold" fill="#000000">
           {minX.toPrecision(4)}
         </text>
-        <text x={width - padR} y={height - 14} textAnchor="end" fontSize="10" fill="#475569">
+        <text x={width - padR} y={height - 14} textAnchor="end" fontSize="10" fontWeight="bold" fill="#000000">
           {maxX.toPrecision(4)}
         </text>
-        <text x={(padL + width - padR) / 2} y={height - 2} textAnchor="middle" fontSize="10" fill="#64748b">
+        <text x={(padL + width - padR) / 2} y={height - 2} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#334155">
           {xLabel} vs {yLabel}
         </text>
       </svg>

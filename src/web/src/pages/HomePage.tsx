@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { apiGet, apiPost, cleanTermSheetPayload, EngineApiError } from "../api";
-import { AlertsPanel, ConventionChip } from "../components/SharedWidgets";
+import {
+  AlertsPanel,
+  ConventionChip,
+  TemplateAndUploadBar,
+} from "../components/SharedWidgets";
 import { PageId, SharedBondState, VersionInfo, WarningItem } from "../types";
 
 interface QuickPriceOut {
@@ -33,13 +37,14 @@ export function HomePage({
       .catch(() => setHealthOk(false));
   }, []);
 
-  const runQuickPrice = async () => {
+  const runQuickPrice = async (overrideState?: SharedBondState) => {
+    const active = overrideState ?? bondState;
     setError(null);
     try {
       const out = await apiPost<QuickPriceOut>("/price", {
-        term_sheet: cleanTermSheetPayload(bondState.termSheet),
-        yield_rate: bondState.yieldRate,
-        settlement_date: bondState.settlementDate,
+        term_sheet: cleanTermSheetPayload(active.termSheet),
+        yield_rate: active.yieldRate,
+        settlement_date: active.settlementDate,
         include_curve_series: false,
       });
       setQuickResult(out);
@@ -89,13 +94,19 @@ export function HomePage({
       </div>
 
       <div className="card">
-        <div className="row-between">
-          <h3>Quick Price Widget</h3>
+        <div className="row-between" style={{ marginBottom: "0.75rem" }}>
+          <h3 style={{ margin: 0 }}>Quick Price Widget</h3>
           <ConventionChip
             templateName={quickResult?.template_name ?? bondState.termSheet.template}
             verified={quickResult?.template_verified ?? false}
           />
         </div>
+        <TemplateAndUploadBar
+          bondState={bondState}
+          setBondState={setBondState}
+          versionInfo={versionInfo}
+          onApplied={(next) => runQuickPrice(next)}
+        />
         <AlertsPanel error={error} warnings={quickResult?.warnings ?? []} />
         <div className="form-grid" style={{ marginBottom: "0.85rem" }}>
           <label className="field">
@@ -139,7 +150,7 @@ export function HomePage({
           </label>
         </div>
         <div className="row-gap">
-          <button type="button" className="btn-primary" onClick={runQuickPrice}>
+          <button type="button" className="btn-primary" onClick={() => runQuickPrice()}>
             Price Bond
           </button>
           <button type="button" className="btn-secondary" onClick={() => onNavigate("pricer")}>

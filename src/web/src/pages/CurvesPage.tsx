@@ -80,6 +80,42 @@ export function CurvesPage({
     }
   };
 
+  const handleCurveFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = String(reader.result ?? "");
+      if (file.name.toLowerCase().endsWith(".json")) {
+        try {
+          const parsed = JSON.parse(content) as {
+            as_of?: string;
+            quote_type?: "par" | "zero";
+            interpolation?: "log_linear" | "linear";
+            points?: { tenor_years: string | number; rate: string | number; frequency?: number }[];
+          };
+          if (parsed.as_of) setAsOf(parsed.as_of);
+          if (parsed.quote_type) setQuoteType(parsed.quote_type);
+          if (parsed.interpolation) setInterpolation(parsed.interpolation);
+          if (parsed.points?.length) {
+            const rows = parsed.points.map(
+              (p) => `${p.tenor_years},${p.rate},${p.frequency ?? 2}`
+            );
+            setCsvText(["tenor_years,rate,frequency", ...rows].join("\n"));
+          }
+          setSourceMode("csv");
+        } catch (err) {
+          setError(new EngineApiError({ code: "E_INVALID_INPUT", message: String(err) }));
+        }
+      } else {
+        setCsvText(content);
+        setSourceMode("csv");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
   useEffect(() => {
     runCurve();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -149,9 +185,20 @@ export function CurvesPage({
           </label>
         )}
 
-        <button type="button" className="btn-primary" onClick={runCurve}>
-          Validate Snapshot, Bootstrap Curve & Solve Z-Spread
-        </button>
+        <div className="row-gap">
+          <button type="button" className="btn-primary" onClick={runCurve}>
+            Validate Snapshot, Bootstrap Curve & Solve Z-Spread
+          </button>
+          <label className="file-upload-label">
+            Upload Snapshot (.csv / .json)
+            <input
+              type="file"
+              accept=".csv,.json"
+              className="file-upload-input"
+              onChange={handleCurveFileUpload}
+            />
+          </label>
+        </div>
       </div>
 
       {curveOut && (

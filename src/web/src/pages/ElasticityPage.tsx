@@ -99,6 +99,18 @@ export function ElasticityPage({
     }
   };
 
+  const handleBidFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setBidBookCsv(String(reader.result ?? ""));
+      setDemandMode("empirical");
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
   useEffect(() => {
     runElasticity();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -178,9 +190,20 @@ export function ElasticityPage({
           </label>
         )}
 
-        <button type="button" className="btn-primary" onClick={runElasticity}>
-          Compute Layered Elasticity & Clearing Yield
-        </button>
+        <div className="row-gap">
+          <button type="button" className="btn-primary" onClick={runElasticity}>
+            Compute Layered Elasticity & Clearing Yield
+          </button>
+          <label className="file-upload-label">
+            Upload Bid Book (.csv)
+            <input
+              type="file"
+              accept=".csv"
+              className="file-upload-input"
+              onChange={handleBidFileUpload}
+            />
+          </label>
+        </div>
       </div>
 
       {out && (
